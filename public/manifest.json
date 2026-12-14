@@ -1,0 +1,19 @@
+{
+  "name": "Talheri Kissan",
+  "short_name": "Talheri Kissan",
+  "description": "Pure organic jaggery and handmade sweets — fresh every week.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf6ed",
+  "theme_color": "#c47f17",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["food", "shopping"]
+}

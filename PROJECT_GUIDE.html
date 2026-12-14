@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="all">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talheri Kissan (tk2) — Complete Architecture &amp; Interview Guide</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --surface-alt: #f4efe8;
+    --surface-code: #1e2430;
+    --text: #1c1917;
+    --text-muted: #57534e;
+    --border: #e4ddd3;
+    --accent: #c25e1a;
+    --accent-soft: #fff2e8;
+    --accent-text: #9a440d;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+    --blue: #1d4ed8;
+    --blue-soft: #dbeafe;
+    --purple: #6d28d9;
+    --purple-soft: #ede9fe;
+    --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+    --radius: 10px;
+    --sidebar-w: 280px;
+    --topbar-h: 60px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #121316;
+    --surface: #1b1d22;
+    --surface-alt: #24272e;
+    --surface-code: #0d0f13;
+    --text: #eceae6;
+    --text-muted: #a8a29e;
+    --border: #2e323b;
+    --accent: #f0883e;
+    --accent-soft: #2e1d12;
+    --accent-text: #ffab70;
+    --green: #4ade80;
+    --green-soft: #0f2e1b;
+    --amber: #fbbf24;
+    --amber-soft: #2e220c;
+    --red: #f87171;
+    --red-soft: #331414;
+    --blue: #60a5fa;
+    --blue-soft: #13233f;
+    --purple: #a78bfa;
+    --purple-soft: #221a3d;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  /* Topbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    min-height: var(--topbar-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 180px;
+    max-width: 360px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .search-results {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    max-height: 320px;
+    overflow-y: auto;
+    z-index: 60;
+    display: none;
+  }
+  .search-results.open { display: block; }
+  .search-results a {
+    display: block;
+    padding: 8px 12px;
+    text-decoration: none;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .search-results a:hover { background: var(--surface-alt); }
+  .search-results small { display: block; color: var(--text-muted); font-size: 11px; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-menu { display: none; }
+
+  /* Layout */
+  .shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: calc(100vh - var(--topbar-h));
+  }
+  .sidebar {
+    position: sticky;
+    top: var(--topbar-h);
+    height: calc(100vh - var(--topbar-h));
+    overflow-y: auto;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 12px;
+  }
+  .toc-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 0 10px 8px;
+  }
+  .toc-list { list-style: none; margin: 0; padding: 0; }
+  .toc-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .toc-list a:hover { background: var(--surface-alt); color: var(--text); }
+  .toc-list a.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    background: var(--surface-alt);
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .main {
+    padding: 28px 32px 80px;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Sections & Cards */
+  section.doc-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 74px;
+  }
+  .sec-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .sec-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-text);
+  }
+  h1, h2, h3, h4 { margin-top: 0; line-height: 1.3; }
+  h2.sec-title { margin: 2px 0 0; font-size: 22px; }
+  h3 { font-size: 17px; margin: 22px 0 10px; color: var(--text); }
+  h4 { font-size: 14px; margin: 14px 0 6px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 20px; }
+  li { margin-bottom: 5px; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--surface-alt);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    word-break: break-word;
+  }
+  pre {
+    background: var(--surface-code);
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: 10px 0 16px;
+  }
+  pre code { background: none; border: none; padding: 0; color: inherit; }
+
+  /* Evidence Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .b-verified { background: var(--green-soft); color: var(--green); }
+  .b-inferred { background: var(--blue-soft); color: var(--blue); }
+  .b-partial { background: var(--amber-soft); color: var(--amber); }
+  .b-unused { background: var(--purple-soft); color: var(--purple); }
+  .b-notfound { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+  .b-issue { background: var(--red-soft); color: var(--red); }
+
+  /* Callouts */
+  .callout {
+    padding: 13px 16px;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    margin: 12px 0 16px;
+    font-size: 14px;
+  }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .callout.danger { border-left-color: var(--red); background: var(--red-soft); }
+  .callout.info { border-left-color: var(--blue); background: var(--blue-soft); }
+  .callout.ok { border-left-color: var(--green); background: var(--green-soft); }
+
+  /* Grid & KPI */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .kpi-val { font-size: 22px; font-weight: 800; color: var(--accent-text); }
+  .kpi-lbl { font-size: 12px; color: var(--text-muted); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 10px 0 18px; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-alt); font-weight: 700; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Filters */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 12px;
+    align-items: center;
+  }
+  .filter-bar input, .filter-bar select {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* Mode Visibility */
+  [data-mode="beginner"] .technical-only { display: none; }
+  [data-mode="technical"] .beginner-only { display: none; }
+  .mode-pill {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    padding: 1px 6px; border-radius: 4px; margin-right: 6px;
+  }
+  .beginner-only .mode-pill { background: var(--green-soft); color: var(--green); }
+  .technical-only .mode-pill { background: var(--blue-soft); color: var(--blue); }
+
+  /* Interview Mode */
+  body.interview-focus .doc-section:not(#sec-11):not(#sec-1) { display: none; }
+
+  /* Guided Flow Viewer */
+  .flow-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    background: var(--bg);
+    margin: 14px 0 18px;
+  }
+  .flow-steps-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 14px;
+  }
+  .flow-pill {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .flow-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .flow-detail {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  /* Diagrams */
+  .svg-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    padding: 12px;
+    overflow-x: auto;
+    margin: 10px 0 14px;
+  }
+  svg.diagram { width: 100%; max-width: 880px; height: auto; display: block; margin: 0 auto; }
+  .diag-alt { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+
+  /* Details / Collapsible */
+  details {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    background: var(--bg);
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  details[open] summary { margin-bottom: 8px; }
+
+  .trace-line {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--surface-alt);
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .quick-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .quick-links a {
+    text-decoration: none;
+    background: var(--surface-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .quick-links a:hover { border-color: var(--accent); color: var(--accent-text); }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar {
+      display: none;
+      position: fixed;
+      left: 0; top: var(--topbar-h); bottom: 0;
+      width: 270px;
+      z-index: 50;
+    }
+    .sidebar.open { display: block; }
+    .btn-menu { display: inline-block; }
+    .main { padding: 18px 14px 60px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    section.doc-section { padding: 18px 16px; }
+  }
+
+  /* Print Styles — optimized for Interview Cheat Sheet */
+  @media print {
+    .topbar, .sidebar, .no-print { display: none !important; }
+    .shell { display: block; }
+    .main { max-width: 100%; padding: 0; }
+    section.doc-section { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    body.print-cheat .doc-section:not(#sec-11) { display: none !important; }
+    body.print-cheat #sec-11 > *:not(.cheat-sheet-box) { display: none !important; }
+    body.print-cheat .cheat-sheet-box { display: block !important; border: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" role="banner">
+  <button class="btn btn-menu" id="btnMenu" aria-label="Toggle navigation menu">☰ Menu</button>
+  <div class="brand">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <span>Talheri Kissan (<code>tk2</code>) Guide</span>
+  </div>
+
+  <div class="search-wrap" role="search">
+    <input id="globalSearch" type="search" placeholder="Search routes, files, models, questions..." aria-label="Search documentation">
+    <div id="searchResults" class="search-results" aria-live="polite"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn active" data-mode-btn="all" title="Show both beginner and technical notes">All Depth</button>
+    <button class="btn" data-mode-btn="beginner" title="Focus on beginner explanations">Beginner</button>
+    <button class="btn" data-mode-btn="technical" title="Focus on technical code details">Technical</button>
+    <button class="btn" id="btnInterviewMode" aria-pressed="false">Interview Mode</button>
+    <button class="btn" id="btnToggleAll">Collapse All</button>
+    <button class="btn" id="btnTheme" aria-label="Toggle dark mode">Dark Mode</button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+    <div class="toc-title">Documentation Sections</div>
+    <ul class="toc-list" id="tocList">
+      <li><a href="#sec-1"><span class="toc-num">1</span> Executive Dashboard</a></li>
+      <li><a href="#sec-2"><span class="toc-num">2</span> Beginner Foundations</a></li>
+      <li><a href="#sec-3"><span class="toc-num">3</span> Users &amp; Responsibilities</a></li>
+      <li><a href="#sec-4"><span class="toc-num">4</span> High-Level Design (HLD)</a></li>
+      <li><a href="#sec-5"><span class="toc-num">5</span> End-to-End Flows</a></li>
+      <li><a href="#sec-6"><span class="toc-num">6</span> AI in This Project</a></li>
+      <li><a href="#sec-7"><span class="toc-num">7</span> Low-Level Design (LLD)</a></li>
+      <li><a href="#sec-8"><span class="toc-num">8</span> File &amp; Folder Guide</a></li>
+      <li><a href="#sec-9"><span class="toc-num">9</span> Running &amp; Demoing</a></li>
+      <li><a href="#sec-10"><span class="toc-num">10</span> Quality, Security &amp; Debt</a></li>
+      <li><a href="#sec-11"><span class="toc-num">11</span> Interview Prep Mode</a></li>
+      <li><a href="#sec-12"><span class="toc-num">12</span> Glossary &amp; Learning Path</a></li>
+    </ul>
+  </aside>
+
+  <main class="main" id="mainContent">
+
+    <!-- ==================== SECTION 1 ==================== -->
+    <section class="doc-section" id="sec-1">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 1 · Start Here</div>
+          <h2 class="sec-title">Executive Dashboard — Talheri Kissan (<code>tk2</code>)</h2>
+        </div>
+        <div>
+          <span class="badge b-verified">Generated: 2026-12-15</span>
+          <span class="badge b-notfound">No .git repo inside tk2</span>
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <strong>Critical Reality Check (Prompt vs. Repository Mismatch):</strong>
+        The prompt context described <em>&ldquo;a booking and consultation application with AI features.&rdquo;</em>
+        After inspecting every file in <code>c:\Users\chech\Downloads\tk2</code>, that description does <strong>NOT</strong> match this codebase.
+        This repository is actually <strong>Talheri Kissan</strong>, a Next.js + MongoDB e-commerce storefront and admin dashboard for organic farm foods (jaggery, jaggery powder, sweets, stone-ground flours) with WhatsApp-assisted checkout.
+        There are <strong>zero</strong> booking, appointment, consultation, or runtime AI features in <code>src/</code>.
+        Additionally, root config files (<code>package.json</code>, <code>tsconfig.json</code>, <code>next.config.*</code>, <code>middleware.ts</code>, <code>README.md</code>) are missing from the workspace.
+      </div>
+
+      <p><strong>One-Sentence Summary:</strong> Talheri Kissan is a full-stack Next.js App Router e-commerce web application that lets customers browse farm-made organic products, build a cart, save delivery addresses, record orders in MongoDB, and hand off order confirmation and payment coordination to WhatsApp, paired with a MongoDB-backed admin analytics dashboard.</p>
+
+      <p><strong>The Problem It Solves &amp; Who Uses It:</strong> Small-batch family farms (here, Talheri Kissan Food Processing in Punjab/Haryana, India) often sell handmade jaggery, sweets, and flours informally over WhatsApp without a structured catalog or order records. This app gives <strong>customers</strong> an online storefront with transparent per-unit pricing and order history, while giving the <strong>store owner (admin)</strong> structured order IDs (<code>ORD-YYYYMMDD-0001</code>) and revenue analytics without needing an online payment gateway (payments are coordinated via COD/UPI on WhatsApp).</p>
+
+      <div class="grid-4" style="margin:14px 0;">
+        <div class="card"><div class="kpi-val">Next.js 15.5.23</div><div class="kpi-lbl">App Router + React 18.3.1 <span class="badge b-verified">node_modules</span></div></div>
+        <div class="card"><div class="kpi-val">MongoDB</div><div class="kpi-lbl">Mongoose 8.24.0 (10 schemas) <span class="badge b-verified">VERIFIED</span></div></div>
+        <div class="card"><div class="kpi-val">18 API Routes</div><div class="kpi-lbl">Auth, Products, Orders, Admin <span class="badge b-verified">VERIFIED</span></div></div>
+        <div class="card"><div class="kpi-val">0 AI / Booking</div><div class="kpi-lbl">Not present in <code>src/</code> <span class="badge b-notfound">NOT FOUND</span></div></div>
+      </div>
+
+      <h3>Detected Technology Stack</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Layer</th><th>Technology &amp; Verified Version</th><th>Evidence Source</th></tr></thead>
+          <tbody>
+            <tr><td>Framework</td><td>Next.js <code>15.5.23</code> (App Router), React <code>18.3.1</code>, TypeScript <code>5.9.3</code></td><td><code>node_modules/*/package.json</code>, <code>src/app/**</code> <span class="badge b-verified">VERIFIED</span></td></tr>
+            <tr><td>Styling &amp; UI</td><td>Tailwind CSS <code>4.3.3</code>, custom CSS tokens, Lucide icons, shadcn/ui primitives (<code>src/components/ui/*</code>)</td><td><code>src/app/globals.css</code>, <code>node_modules/tailwindcss</code> <span class="badge b-verified">VERIFIED</span></td></tr>
+            <tr><td>Database &amp; ODM</td><td>MongoDB via Mongoose <code>8.24.0</code></td><td><code>src/lib/db.ts</code>, <code>src/lib/models.ts</code> <span class="badge b-verified">VERIFIED</span></td></tr>
+            <tr><td>Authentication</td><td>NextAuth <code>4.24.10</code> (JWT strategy: Google OAuth, Email/Password, Phone/OTP)</td><td><code>src/lib/auth.ts</code>, <code>src/app/api/auth/[...nextauth]/route.ts</code> <span class="badge b-verified">VERIFIED</span></td></tr>
+            <tr><td>Validation &amp; Security</td><td>Zod <code>3.25.76</code>, <code>mongo-sanitize</code> <code>1.1.0</code>, Cloudflare Turnstile, <code>bcryptjs</code>*, <code>libphonenumber-js</code>*</td><td><code>src/lib/auth/*.ts</code> (*missing in <code>node_modules</code>) <span class="badge b-partial">PARTIAL</span></td></tr>
+            <tr><td>Charts &amp; Maps</td><td>Recharts <code>2.15.4</code> (used in admin charts); <code>maplibre-gl</code> <code>5.16.0</code> (installed, unused in <code>src/</code>)</td><td><code>src/components/dashboard/*</code> <span class="badge b-verified">VERIFIED</span></td></tr>
+            <tr><td>Messaging / Email</td><td>Resend <code>4.8.0</code> (email reset), MSG91 REST API (SMS OTP), WhatsApp <code>wa.me</code> deep-links</td><td><code>src/lib/auth/email.ts</code>, <code>sms.ts</code>, <code>checkout/page.tsx</code> <span class="badge b-verified">VERIFIED</span></td></tr>
+            <tr><td>External Utilities</td><td>India Post Pincode API (<code>api.postalpincode.in</code>), YouTube/Facebook/Google Maps embeds</td><td><code>checkout/page.tsx</code>, <code>about/page.tsx</code>, <code>contact/page.tsx</code> <span class="badge b-verified">VERIFIED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>User Roles &amp; External Actors</h3>
+      <ul>
+        <li><strong>Guest Shopper:</strong> Browses home page, categories, products, Farm Diaries (<code>/explore</code>), about/contact/policy pages, and manages a local cart (<code>localStorage</code>).</li>
+        <li><strong>Authenticated Customer:</strong> Signs up/in (Email/Password or Google), manages saved addresses, places orders (<code>POST /api/orders</code>), views order history, and sends orders via WhatsApp.</li>
+        <li><strong>Admin (Store Owner):</strong> Intended to view sales/customer/order analytics in <code>/admin</code> and manage catalog/settings/order status via <code>/api/admin/*</code> and <code>/api/orders/[id]/status</code>.</li>
+        <li><strong>External Actors:</strong> MongoDB, Google OAuth, Cloudflare Turnstile, Resend (email), MSG91 (SMS OTP), India Post Pincode API, WhatsApp (client-side <code>wa.me</code> handoff).</li>
+      </ul>
+
+      <h3>Feature Status Snapshot</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h4>Implemented &amp; Connected <span class="badge b-verified">VERIFIED</span></h4>
+          <ul>
+            <li>Storefront Home, Categories, Product Detail, Search/Sort/Filter</li>
+            <li>Local Cart Drawer (<code>CartContext</code> + <code>localStorage</code>)</li>
+            <li>Email/Password &amp; Google Auth + Forgot/Reset Password</li>
+            <li>Saved Addresses CRUD + India Post Pincode auto-fill</li>
+            <li>3-Step Checkout → Server-priced Order creation → WhatsApp link</li>
+            <li>Customer Order History &amp; status filters</li>
+            <li>Explore Farm Diaries feed (<code>GET /api/explore</code>)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Partial / Broken / Hidden <span class="badge b-partial">PARTIAL</span></h4>
+          <ul>
+            <li><strong>Build blocker:</strong> <code>src/lib/utils.ts</code> lacks 4 helpers imported by 5 files</li>
+            <li><strong>Admin UI:</strong> Analytics read DB, but NO auth guard on <code>/admin/*</code>, broken header links, wrong fields (<code>shippingAddress.state</code>, <code>images[0]</code>), static <code>profile/page.tsx</code></li>
+            <li><strong>Admin APIs without UI:</strong> Product CRUD, Settings PATCH, Order Status PATCH, Explore POST/DELETE</li>
+            <li><strong>Phone OTP Login:</strong> Backend + UI code exist, button hidden in <code>auth/page.tsx</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Unclear / Not Found <span class="badge b-notfound">NOT FOUND</span></h4>
+          <ul>
+            <li>Booking, scheduling, slots, or consultation lifecycle (<strong>NOT FOUND</strong>)</li>
+            <li>AI models, LLM calls, RAG, prompts, embeddings (<strong>NOT FOUND</strong> in <code>src/</code>)</li>
+            <li>Online payment gateway (Razorpay/Stripe) — manual COD/UPI via WhatsApp</li>
+            <li>Root <code>package.json</code>, <code>tsconfig.json</code>, <code>next.config.*</code>, <code>middleware.ts</code></li>
+            <li>Stray folders: <code>benchmarks/*.py</code> (KWS ML scripts) &amp; <code>stitch_design_assets/</code> (EcoSync mockups)</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>System at a Glance</h3>
+      <div class="svg-box">
+        <svg class="diagram" viewBox="0 0 860 270" role="img" aria-label="System at a glance architecture diagram">
+          <defs>
+            <marker id="arr1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#c25e1a"/></marker>
+          </defs>
+          <rect x="15" y="30" width="160" height="75" rx="8" fill="#fff2e8" stroke="#c25e1a" stroke-width="1.5"/>
+          <text x="95" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1917">Customer Browser</text>
+          <text x="95" y="76" text-anchor="middle" font-size="11" fill="#57534e">Storefront UI + Cart</text>
+          <text x="95" y="92" text-anchor="middle" font-size="10" fill="#57534e">(localStorage)</text>
+
+          <rect x="15" y="155" width="160" height="75" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+          <text x="95" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1917">Admin Browser</text>
+          <text x="95" y="200" text-anchor="middle" font-size="11" fill="#57534e">/admin/* Dashboard</text>
+          <text x="95" y="216" text-anchor="middle" font-size="10" fill="#b91c1c">(No auth guard!)</text>
+
+          <rect x="255" y="30" width="230" height="200" rx="10" fill="#f4efe8" stroke="#57534e" stroke-width="1.5"/>
+          <text x="370" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1917">Next.js 15 App Server</text>
+          <text x="370" y="76" text-anchor="middle" font-size="11" fill="#57534e">SSR Pages (page.tsx, admin/*)</text>
+          <text x="370" y="96" text-anchor="middle" font-size="11" fill="#57534e">NextAuth v4 (/api/auth/*)</text>
+          <text x="370" y="116" text-anchor="middle" font-size="11" fill="#57534e">Storefront APIs (/api/products, orders)</text>
+          <text x="370" y="136" text-anchor="middle" font-size="11" fill="#57534e">User APIs (/api/users/me/*)</text>
+          <text x="370" y="156" text-anchor="middle" font-size="11" fill="#57534e">Admin APIs (/api/admin/*)</text>
+          <text x="370" y="180" text-anchor="middle" font-size="10" fill="#b91c1c">temp-seed lacks auth guard</text>
+          <text x="370" y="200" text-anchor="middle" font-size="10" fill="#6d28d9">No AI / Booking endpoints</text>
+
+          <rect x="570" y="30" width="265" height="90" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+          <text x="702" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1917">MongoDB (Mongoose ODM)</text>
+          <text x="702" y="76" text-anchor="middle" font-size="11" fill="#57534e">User, Product, Category, Order</text>
+          <text x="702" y="94" text-anchor="middle" font-size="11" fill="#57534e">Counter, Settings, AuditLog, BlogPost</text>
+          <text x="702" y="110" text-anchor="middle" font-size="10" fill="#57534e">RateLimit, PasswordResetToken (TTL)</text>
+
+          <rect x="570" y="145" width="265" height="95" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="702" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1917">External Services</text>
+          <text x="702" y="187" text-anchor="middle" font-size="11" fill="#57534e">WhatsApp (wa.me link) · India Post API</text>
+          <text x="702" y="204" text-anchor="middle" font-size="11" fill="#57534e">Google OAuth · Cloudflare Turnstile</text>
+          <text x="702" y="221" text-anchor="middle" font-size="11" fill="#57534e">Resend (Email) · MSG91 (SMS OTP)</text>
+
+          <line x1="175" y1="68" x2="250" y2="68" stroke="#c25e1a" stroke-width="2" marker-end="url(#arr1)"/>
+          <line x1="175" y1="192" x2="250" y2="192" stroke="#c25e1a" stroke-width="2" marker-end="url(#arr1)"/>
+          <line x1="485" y1="75" x2="565" y2="75" stroke="#c25e1a" stroke-width="2" marker-end="url(#arr1)"/>
+          <line x1="485" y1="185" x2="565" y2="185" stroke="#c25e1a" stroke-width="2" marker-end="url(#arr1)"/>
+        </svg>
+        <div class="diag-alt"><strong>Text Alternative:</strong> Customer Browser and Admin Browser send HTTP requests to the Next.js 15 App Server (SSR pages + API route handlers). The server reads/writes 10 Mongoose collections in MongoDB and integrates with Google OAuth, Turnstile, Resend, and MSG91, while the browser calls India Post API directly and opens WhatsApp <code>wa.me</code> links.</div>
+      </div>
+
+      <h3>How the Whole App Works in 6 Steps</h3>
+      <ol>
+        <li><strong>Catalog &amp; Home SSR:</strong> Visiting <code>/</code> renders <code>src/app/(storefront)/page.tsx</code> on the server, reading global announcements/weekly notice from MongoDB <code>Settings</code> and hydrating product sections via <code>GET /api/products</code>.</li>
+        <li><strong>Browsing &amp; Cart:</strong> Users filter by category/tag/search, inspect weight- or piece-based products (<code>/products/item/[slug]</code>), and add quantities to <code>CartContext</code> (persisted in <code>localStorage</code> under <code>talheri_cart</code>).</li>
+        <li><strong>Authentication:</strong> At checkout or <code>/auth</code>, customers sign in via Email/Password or Google OAuth (NextAuth JWT stored in HTTP-only cookies, verified against <code>User.authVersion</code>).</li>
+        <li><strong>Address &amp; Pincode Lookup:</strong> Customers choose a saved address or enter a new one; typing a 6-digit pincode calls <code>api.postalpincode.in</code> to auto-fill city and state.</li>
+        <li><strong>Server-Verified Order Creation:</strong> Clicking &ldquo;Place Order&rdquo; sends product IDs + quantities to <code>POST /api/orders</code>. The server re-fetches prices from MongoDB (never trusting client totals), checks rate limits (5 orders/hour), generates an atomic ID via <code>Counter</code>, and saves the <code>Order</code> with status <code>placed</code>.</li>
+        <li><strong>WhatsApp Handoff &amp; Admin View:</strong> The user is guided to open a pre-filled WhatsApp message to coordinate COD/UPI payment and delivery, while <code>/admin</code> aggregates order and revenue metrics directly from MongoDB.</li>
+      </ol>
+
+      <div class="quick-links">
+        <a href="#sec-4">Architecture (HLD)</a>
+        <a href="#sec-5">End-to-End Flows</a>
+        <a href="#sec-6">AI Audit</a>
+        <a href="#sec-7">Schemas &amp; APIs (LLD)</a>
+        <a href="#sec-8">File Guide</a>
+        <a href="#sec-9">Setup &amp; Run</a>
+        <a href="#sec-11">Interview Prep</a>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2 ==================== -->
+    <section class="doc-section" id="sec-2">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 2 · Concepts First</div>
+          <h2 class="sec-title">Beginner Foundations (Explained Using This Repo)</h2>
+        </div>
+        <span class="badge b-verified">Tailored to tk2</span>
+      </div>
+
+      <p>If you are new to full-stack web development, here are the exact building blocks used inside <code>tk2</code>—and which buzzwords this repo does <em>not</em> use.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>Frontend vs. Backend vs. API</h4>
+          <p class="beginner-only"><span class="mode-pill">Beginner</span>The <strong>Frontend</strong> is what runs in your browser (buttons, cart drawer, forms). The <strong>Backend</strong> runs on the server and talks to the database. An <strong>API</strong> is the messenger URL (like <code>/api/orders</code>) where the frontend sends a <strong>Request</strong> (JSON data) and gets back a <strong>Response</strong> (success or error JSON).</p>
+          <p class="technical-only"><span class="mode-pill">Technical</span>In Next.js 15 App Router, both live in <code>src/app/</code>: UI routes under <code>(storefront)/</code> and <code>admin/</code>, and REST-like Route Handlers under <code>src/app/api/**/route.ts</code> returning <code>NextResponse.json()</code>.</p>
+        </div>
+
+        <div class="card">
+          <h4>Server-Side Rendering (SSR) vs. Client-Side Rendering (CSR)</h4>
+          <p class="beginner-only"><span class="mode-pill">Beginner</span><strong>SSR</strong> builds HTML on the server before sending it to the browser (faster first paint &amp; better for Google SEO). <strong>CSR</strong> runs JavaScript in the browser for interactive clicks like opening the cart or typing in search boxes.</p>
+          <p class="technical-only"><span class="mode-pill">Technical</span>Files without <code>'use client'</code> (like <code>src/app/(storefront)/page.tsx</code>, <code>products/item/[slug]/page.tsx</code>, <code>src/app/admin/page.tsx</code>) are React Server Components that call <code>connectDB()</code> directly. Files starting with <code>'use client'</code> (like <code>CartDrawer.tsx</code>, <code>checkout/page.tsx</code>) run in the browser.</p>
+        </div>
+
+        <div class="card">
+          <h4>Authentication vs. Authorization</h4>
+          <p class="beginner-only"><span class="mode-pill">Beginner</span><strong>Authentication</strong> proves <em>who you are</em> (logging in with email/password or Google). <strong>Authorization</strong> checks <em>what you are allowed to do</em> (only an <code>admin</code> can create products; a customer can only read their own orders).</p>
+          <p class="technical-only"><span class="mode-pill">Technical</span>NextAuth (<code>src/lib/auth.ts</code>) handles authentication with JWT cookies. <code>requireAuth()</code> and <code>requireAdmin()</code> in <code>src/lib/auth-guard.ts</code> enforce authorization in API routes—though <code>src/app/admin/*</code> pages currently forget to call them.</p>
+        </div>
+
+        <div class="card">
+          <h4>Route, Handler, Helper, Model, Context</h4>
+          <p class="beginner-only"><span class="mode-pill">Beginner</span>A <strong>Route</strong> is a URL path. A <strong>Handler</strong> is the function that runs for <code>GET</code> or <code>POST</code>. A <strong>Model</strong> defines what a database record looks like. <strong>Context</strong> shares data across components (like your cart items). <strong>Helpers</strong> are reusable functions.</p>
+          <p class="technical-only"><span class="mode-pill">Technical</span>This repo does not have separate Nest/Express Controller/Service/Repository layers. Route Handlers (<code>route.ts</code>) talk directly to Mongoose Models (<code>src/lib/models.ts</code>), using small helpers in <code>src/lib/</code> (<code>auth-guard.ts</code>, <code>server-utils.ts</code>, <code>auth/*</code>). Global UI cart state lives in <code>src/context/CartContext.tsx</code>.</p>
+        </div>
+
+        <div class="card">
+          <h4>NoSQL, Mongoose ODM, Schemas &amp; Indexes</h4>
+          <p class="beginner-only"><span class="mode-pill">Beginner</span>MongoDB is a <strong>NoSQL document database</strong>—instead of spreadsheet tables, it stores JSON-like documents. <strong>Mongoose</strong> acts as a translator (ODM) that enforces rules (<strong>Schemas</strong>) like &ldquo;price must be positive&rdquo; and builds <strong>Indexes</strong> so lookups stay fast.</p>
+          <p class="technical-only"><span class="mode-pill">Technical</span><code>src/lib/models.ts</code> defines 10 Mongoose models (no SQL migrations; Mongoose auto-indexes and uses MongoDB TTL indexes on <code>PasswordResetToken</code> and <code>RateLimit</code>). Relationships use <code>Schema.Types.ObjectId</code> refs (e.g., <code>Product.category → Category</code>, <code>Order.customerId → User</code>).</p>
+        </div>
+
+        <div class="card">
+          <h4>Environment Variables &amp; Third-Party APIs</h4>
+          <p class="beginner-only"><span class="mode-pill">Beginner</span><strong>Environment variables</strong> (in <code>.env.local</code>) hold secrets like database passwords outside the code. <strong>Third-party APIs</strong> are external services the app calls, like Google login, Resend for emails, or India Post for pincodes.</p>
+          <p class="technical-only"><span class="mode-pill">Technical</span>17 <code>process.env.*</code> keys are read across server and client (<code>NEXT_PUBLIC_*</code>). Note: there are <strong>no</strong> WebSockets, <strong>no</strong> Webhooks, and <strong>no</strong> background job queues in this codebase.</p>
+        </div>
+
+        <div class="card">
+          <h4>HLD vs. LLD</h4>
+          <p><strong>HLD (High-Level Design)</strong> is the city map: browser, Next.js server, MongoDB, and external services and how they talk. <strong>LLD (Low-Level Design)</strong> is the street-by-street blueprint: exact API paths, database fields, validation schemas, and file dependencies.</p>
+        </div>
+
+        <div class="card">
+          <h4>AI Concepts (Not Used Here)</h4>
+          <p><span class="badge b-notfound">NOT USED IN tk2</span> Concepts like LLMs, prompts, RAG, vector databases, embeddings, function calling, and structured AI outputs are <strong>not implemented</strong> in Talheri Kissan. If an interviewer asks about AI in this project, explain honestly that this app uses deterministic business logic and WhatsApp handoff rather than AI.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3 ==================== -->
+    <section class="doc-section" id="sec-3">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 3 · Ownership &amp; Scope</div>
+          <h2 class="sec-title">Users, Features, and Responsibilities</h2>
+        </div>
+        <span class="badge b-verified">Code-verified matrix</span>
+      </div>
+
+      <h3>Feature-to-Implementation Matrix</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>UI / Entry File</th>
+              <th>API Endpoint</th>
+              <th>Backend / DB Models</th>
+              <th>External Service</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Home &amp; Weekly Notice</td>
+              <td><code>src/app/(storefront)/page.tsx</code>, <code>components/home/*</code></td>
+              <td><code>GET /api/products</code></td>
+              <td><code>Settings</code>, <code>Product</code>, <code>Category</code></td>
+              <td>None (static/DB)</td>
+              <td><span class="badge b-verified">VERIFIED</span></td>
+            </tr>
+            <tr>
+              <td>Product Catalog &amp; Detail</td>
+              <td><code>products/page.tsx</code>, <code>products/[category]/page.tsx</code>, <code>products/item/[slug]/page.tsx</code></td>
+              <td><code>GET /api/products</code>, <code>GET /api/categories</code></td>
+              <td><code>Product</code>, <code>Category</code></td>
+              <td>Cloudinary URL helper* (missing in <code>utils.ts</code>)</td>
+              <td><span class="badge b-partial">PARTIAL</span></td>
+            </tr>
+            <tr>
+              <td>Shopping Cart</td>
+              <td><code>CartDrawer.tsx</code>, <code>CartContext.tsx</code></td>
+              <td>None (client-only)</td>
+              <td>Browser <code>localStorage</code> (<code>talheri_cart</code>)</td>
+              <td>None</td>
+              <td><span class="badge b-partial">PARTIAL</span> <small>(imports missing <code>cloudinaryUrl</code>)</small></td>
+            </tr>
+            <tr>
+              <td>Email &amp; Google Auth</td>
+              <td><code>(storefront)/auth/page.tsx</code></td>
+              <td><code>/api/auth/register</code>, <code>/api/auth/[...nextauth]</code></td>
+              <td><code>User</code>, <code>RateLimit</code></td>
+              <td>Google OAuth, Turnstile</td>
+              <td><span class="badge b-verified">VERIFIED</span> <small>(admin redirect broken)</small></td>
+            </tr>
+            <tr>
+              <td>Forgot / Reset Password</td>
+              <td><code>forgot-password/page.tsx</code>, <code>reset-password/page.tsx</code></td>
+              <td><code>/api/auth/forgot-password</code>, <code>/api/auth/reset-password</code></td>
+              <td><code>PasswordResetToken</code>, <code>User</code>, <code>RateLimit</code></td>
+              <td>Resend or console log; Turnstile</td>
+              <td><span class="badge b-verified">VERIFIED</span></td>
+            </tr>
+            <tr>
+              <td>Phone OTP Login</td>
+              <td><code>auth/page.tsx</code> (hidden UI)</td>
+              <td><code>POST /api/auth/phone/send-otp</code>, NextAuth <code>phone</code></td>
+              <td><code>User</code>, <code>RateLimit</code></td>
+              <td>MSG91 or dev mock (any 6 digits)</td>
+              <td><span class="badge b-unused">HIDDEN IN UI</span></td>
+            </tr>
+            <tr>
+              <td>Saved Addresses &amp; Profile</td>
+              <td><code>account/addresses/page.tsx</code></td>
+              <td><code>GET/POST/PUT/DELETE /api/users/me/addresses</code>, <code>GET/PUT /api/users/me</code></td>
+              <td><code>User.savedAddresses</code></td>
+              <td>India Post Pincode API</td>
+              <td><span class="badge b-verified">VERIFIED</span> <small>(<code>/api/users/me</code> PUT unused in UI)</small></td>
+            </tr>
+            <tr>
+              <td>Checkout &amp; Order Placement</td>
+              <td><code>(storefront)/checkout/page.tsx</code>, <code>order-confirmed/page.tsx</code></td>
+              <td><code>POST /api/orders</code></td>
+              <td><code>Product</code>, <code>User</code>, <code>Counter</code>, <code>Order</code></td>
+              <td>India Post API + WhatsApp <code>wa.me</code></td>
+              <td><span class="badge b-partial">PARTIAL</span> <small>(missing <code>utils.ts</code> exports)</small></td>
+            </tr>
+            <tr>
+              <td>Customer Order History</td>
+              <td><code>account/page.tsx</code>, <code>account/orders/page.tsx</code></td>
+              <td><code>GET /api/orders</code></td>
+              <td><code>Order</code></td>
+              <td>WhatsApp resend link</td>
+              <td><span class="badge b-partial">PARTIAL</span> <small>(missing <code>buildWhatsAppMessage</code>)</small></td>
+            </tr>
+            <tr>
+              <td>Farm Diaries Blog</td>
+              <td><code>(storefront)/explore/page.tsx</code></td>
+              <td><code>GET/POST/DELETE /api/explore</code></td>
+              <td><code>BlogPost</code></td>
+              <td>External media URLs</td>
+              <td><span class="badge b-partial">PARTIAL</span> <small>(no admin UI to post)</small></td>
+            </tr>
+            <tr>
+              <td>Contact &amp; About Pages</td>
+              <td><code>contact/page.tsx</code>, <code>ContactForm.tsx</code>, <code>about/page.tsx</code></td>
+              <td>None</td>
+              <td>None</td>
+              <td>WhatsApp <code>wa.me</code>, Google Maps, YouTube/FB iframes</td>
+              <td><span class="badge b-verified">VERIFIED</span></td>
+            </tr>
+            <tr>
+              <td>Admin Analytics Dashboard</td>
+              <td><code>src/app/admin/page.tsx</code>, <code>orders/</code>, <code>customers/</code>, <code>reports/</code>, <code>sales/</code></td>
+              <td>Direct Mongoose queries in SSR</td>
+              <td><code>Order</code>, <code>Product</code>, <code>User</code>, <code>Category</code></td>
+              <td>None (Recharts)</td>
+              <td><span class="badge b-issue">UNPROTECTED + BUGS</span></td>
+            </tr>
+            <tr>
+              <td>Admin Catalog, Settings &amp; Order Status</td>
+              <td><em>No UI pages found</em></td>
+              <td><code>/api/admin/products/*</code>, <code>/api/admin/settings</code>, <code>PATCH /api/orders/[id]/status</code></td>
+              <td><code>Product</code>, <code>Category</code>, <code>Settings</code>, <code>Order</code>, <code>AuditLog</code></td>
+              <td>None</td>
+              <td><span class="badge b-unused">API ONLY (NO UI)</span></td>
+            </tr>
+            <tr>
+              <td>Booking / Consultation / AI</td>
+              <td><em>None</em></td>
+              <td><em>None</em></td>
+              <td><em>None</em></td>
+              <td><em>None</em></td>
+              <td><span class="badge b-notfound">NOT FOUND</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Responsibility Separation Matrix (&ldquo;Which Thing Does What?&rdquo;)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Layer</th><th>Exact Responsibilities in <code>tk2</code></th></tr></thead>
+          <tbody>
+            <tr><td><strong>UI (React / Browser)</strong></td><td>Renders product cards/carousels, manages quantity steppers, stores cart in <code>localStorage</code>, calls India Post API for city/state, submits auth/checkout forms, opens <code>wa.me</code> links, renders Recharts charts in admin.</td></tr>
+            <tr><td><strong>Backend (Next.js Server &amp; APIs)</strong></td><td>Validates payloads with Zod, enforces auth/admin guards (in APIs), recalculates order prices from DB (never trusts browser totals), enforces 5 orders/hour &amp; auth rate limits, hashes passwords/tokens, writes <code>AuditLog</code>, executes SSR MongoDB aggregations.</td></tr>
+            <tr><td><strong>Database (MongoDB + Mongoose)</strong></td><td>Stores persistent entities (<code>User</code>, <code>Product</code>, <code>Category</code>, <code>Order</code>, <code>Settings</code>, <code>BlogPost</code>, <code>AuditLog</code>), enforces unique/compound indexes, maintains atomic daily sequence (<code>Counter</code>), auto-expires <code>RateLimit</code> &amp; <code>PasswordResetToken</code> via TTL indexes.</td></tr>
+            <tr><td><strong>External Services</strong></td><td>Google OAuth (SSO), Cloudflare Turnstile (bot check), Resend (password reset emails), MSG91 (SMS OTP), India Post (pincode lookup), WhatsApp (out-of-band manual payment &amp; delivery chat).</td></tr>
+            <tr><td><strong>AI Services</strong></td><td><span class="badge b-notfound">NOT PRESENT</span> Zero AI providers, SDKs, or inference calls exist in the application.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4 ==================== -->
+    <section class="doc-section" id="sec-4">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 4 · High-Level Design (HLD)</div>
+          <h2 class="sec-title">Current System Architecture &amp; Boundaries</h2>
+        </div>
+        <span class="badge b-verified">As-built architecture</span>
+      </div>
+
+      <h3>System Context Diagram</h3>
+      <div class="svg-box">
+        <svg class="diagram" viewBox="0 0 860 300" role="img" aria-label="High-level system context and boundary diagram">
+          <defs>
+            <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1d4ed8"/></marker>
+          </defs>
+          <!-- Trust Boundary -->
+          <rect x="230" y="15" width="360" height="270" rx="12" fill="none" stroke="#b91c1c" stroke-dasharray="6 4" stroke-width="1.5"/>
+          <text x="410" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">SERVER TRUST BOUNDARY (Next.js App Server)</text>
+
+          <rect x="20" y="40" width="165" height="90" rx="8" fill="#fff2e8" stroke="#c25e1a" stroke-width="1.5"/>
+          <text x="102" y="65" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c1917">Shoppers / Customers</text>
+          <text x="102" y="84" text-anchor="middle" font-size="10.5" fill="#57534e">Storefront Routes (/products,</text>
+          <text x="102" y="100" text-anchor="middle" font-size="10.5" fill="#57534e">/checkout, /account)</text>
+
+          <rect x="20" y="170" width="165" height="90" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+          <text x="102" y="195" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c1917">Admin User</text>
+          <text x="102" y="214" text-anchor="middle" font-size="10.5" fill="#57534e">/admin/* (Unprotected SSR!)</text>
+          <text x="102" y="230" text-anchor="middle" font-size="10.5" fill="#57534e">/api/admin/* (requireAdmin)</text>
+
+          <rect x="250" y="50" width="320" height="65" rx="8" fill="#ffffff" stroke="#57534e" stroke-width="1.3"/>
+          <text x="410" y="73" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c1917">App Router SSR Pages &amp; Metadata</text>
+          <text x="410" y="92" text-anchor="middle" font-size="10.5" fill="#57534e">HomePage, CategoryPage, ProductDetailPage, sitemap.ts, Admin Pages</text>
+
+          <rect x="250" y="130" width="320" height="75" rx="8" fill="#ffffff" stroke="#57534e" stroke-width="1.3"/>
+          <text x="410" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c1917">API Route Handlers + Auth Guards</text>
+          <text x="410" y="171" text-anchor="middle" font-size="10.5" fill="#57534e">NextAuth JWT + requireAuth() + requireAdmin()</text>
+          <text x="410" y="188" text-anchor="middle" font-size="10.5" fill="#57534e">Zod Validation + mongo-sanitize + RateLimit</text>
+
+          <rect x="250" y="220" width="320" height="50" rx="8" fill="#f4efe8" stroke="#57534e" stroke-width="1.3"/>
+          <text x="410" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">Data Access Layer (src/lib/db.ts + models.ts)</text>
+          <text x="410" y="258" text-anchor="middle" font-size="10" fill="#57534e">Cached global._mongoosePromise connection pool</text>
+
+          <rect x="635" y="40" width="205" height="100" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+          <text x="737" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c1917">MongoDB Cluster</text>
+          <text x="737" y="83" text-anchor="middle" font-size="10.5" fill="#57534e">10 Collections + TTL Indexes</text>
+          <text x="737" y="100" text-anchor="middle" font-size="10.5" fill="#57534e">Atomic Counter for orderId</text>
+          <text x="737" y="117" text-anchor="middle" font-size="10.5" fill="#57534e">Immutable priceHistory &amp; AuditLog</text>
+
+          <rect x="635" y="165" width="205" height="105" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="737" y="188" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c1917">External APIs</text>
+          <text x="737" y="206" text-anchor="middle" font-size="10.5" fill="#57534e">Google OAuth · Turnstile</text>
+          <text x="737" y="222" text-anchor="middle" font-size="10.5" fill="#57534e">Resend Email · MSG91 SMS</text>
+          <text x="737" y="238" text-anchor="middle" font-size="10.5" fill="#57534e">India Post (client) · WhatsApp (client)</text>
+
+          <line x1="185" y1="82" x2="246" y2="82" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <line x1="185" y1="205" x2="246" y2="170" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <line x1="570" y1="245" x2="632" y2="95" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <line x1="570" y1="168" x2="632" y2="210" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr2)"/>
+        </svg>
+        <div class="diag-alt"><strong>Text Alternative:</strong> Shoppers and Admins send HTTPS requests across the server trust boundary to Next.js SSR pages and API Route Handlers, which connect through Mongoose (<code>db.ts</code> + <code>models.ts</code>) to MongoDB and call external auth/email/SMS APIs. India Post and WhatsApp are invoked directly from the client browser.</div>
+      </div>
+
+      <h3>Data Ownership</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data Entity</th><th>Created By</th><th>Updated By</th><th>Read By</th></tr></thead>
+          <tbody>
+            <tr><td><code>CartItem[]</code></td><td>Guest/Customer browser</td><td>Browser (<code>CartContext</code>)</td><td>Browser UI &amp; Checkout (sent as IDs/qty to server)</td></tr>
+            <tr><td><code>User</code> &amp; <code>savedAddresses</code></td><td><code>/api/auth/register</code>, Google signIn, Phone auto-register, <code>seed.js</code></td><td><code>/api/users/me</code>, <code>/addresses</code>, <code>consumePasswordReset</code></td><td>NextAuth callbacks, <code>/api/orders</code>, <code>/admin/customers</code></td></tr>
+            <tr><td><code>Product</code> &amp; <code>Category</code></td><td><code>POST /api/admin/products</code>, <code>seed.js</code>, <code>temp-seed</code></td><td><code>PUT/PATCH/DELETE /api/admin/products/[id]</code></td><td>Storefront catalog, <code>POST /api/orders</code>, Admin SSR</td></tr>
+            <tr><td><code>Order</code> &amp; <code>Counter</code></td><td><code>POST /api/orders</code> (server-computed)</td><td><code>PATCH /api/orders/[id]/status</code> (admin)</td><td>Customer <code>/account/orders</code>, Admin SSR</td></tr>
+            <tr><td><code>Settings</code></td><td><code>seed.js</code> or upsert via <code>PATCH /api/admin/settings</code></td><td><code>PATCH /api/admin/settings</code></td><td><code>HomePage</code> SSR, <code>GET /api/settings</code></td></tr>
+            <tr><td><code>AuditLog</code></td><td>Admin API routes (products, settings, order status)</td><td>Append-only</td><td>Not exposed in UI yet</td></tr>
+            <tr><td><code>BlogPost</code></td><td><code>POST /api/explore</code> (admin)</td><td>None (<code>DELETE</code> removes)</td><td><code>/explore</code> via <code>GET /api/explore</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Authentication &amp; Authorization Boundaries</h3>
+      <ul>
+        <li><strong>JWT Sessions (<code>src/lib/auth.ts</code>):</strong> Customer JWT maxAge is 30 days; admin sessions expire after 8 hours inside the <code>session</code> callback (checked via <code>token.authTime</code>). Every session check queries MongoDB to ensure <code>dbUser.status === 'active'</code> and <code>dbUser.authVersion === token.authVersion</code> (so password resets invalidate old tokens).</li>
+        <li><strong>API Guards (<code>src/lib/auth-guard.ts</code>):</strong> <code>requireAuth()</code> calls <code>getServerSession(authOptions)</code> with a fallback HTTP fetch to <code>${NEXTAUTH_URL}/api/auth/session</code> forwarding cookies (commented as a workaround for a Next.js 15 / NextAuth v4 bug). <code>requireAdmin()</code> checks <code>session.user.role === 'admin'</code>.</li>
+        <li><strong>Boundary Gaps <span class="badge b-issue">SUSPECTED ISSUE</span>:</strong> (1) No <code>middleware.ts</code> exists. (2) <code>src/app/admin/*</code> Server Components do NOT call <code>requireAdmin()</code>—unauthenticated users can view admin analytics directly. (3) <code>GET /api/admin/temp-seed</code> has NO auth check at all.</li>
+      </ul>
+
+      <h3>Synchronous vs. Asynchronous Processing &amp; Deployment</h3>
+      <ul>
+        <li><strong>Processing Model:</strong> 100% synchronous HTTP request/response. There are no message queues, background workers, webhooks, or WebSockets. MongoDB TTL background cleanup removes expired <code>PasswordResetToken</code> and <code>RateLimit</code> documents automatically.</li>
+        <li><strong>Deployment Topology:</strong> <span class="badge b-partial">INFERRED / UNKNOWN</span> Default URLs in <code>src/app/sitemap.ts</code> and <code>public/robots.txt</code> reference <code>https://talheri-kissan.vercel.app</code> (suggesting Vercel + MongoDB Atlas), and <code>db.ts</code> caches <code>global._mongoosePromise</code> for serverless reuse. However, no <code>vercel.json</code>, <code>Dockerfile</code>, or CI/CD workflows exist in the repo.</li>
+      </ul>
+
+      <div class="callout info">
+        <strong>Possible Improvements (HLD — Not Currently Implemented):</strong>
+        Add <code>middleware.ts</code> + server-side <code>requireAdmin()</code> in <code>src/app/admin/layout.tsx</code>; delete or lock <code>/api/admin/temp-seed</code>; restore missing exports in <code>src/lib/utils.ts</code>; add Razorpay/UPI webhook verification if automated payments are ever desired; add numerical inventory counts if stock concurrency becomes critical.
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5 ==================== -->
+    <section class="doc-section" id="sec-5">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 5 · End-to-End Execution</div>
+          <h2 class="sec-title">Complete End-to-End Flows &amp; Guided Step-Through</h2>
+        </div>
+        <span class="badge b-verified">Interactive Flow Viewer</span>
+      </div>
+
+      <p>Use the interactive <strong>Guided Flow Viewer</strong> below to step through every verified end-to-end flow in <code>tk2</code>, followed by detailed sequence breakdowns and our inventory/concurrency audit.</p>
+
+      <div class="flow-box" id="guidedFlowWidget">
+        <div class="filter-bar">
+          <label for="flowSelect"><strong>Choose Flow:</strong></label>
+          <select id="flowSelect" aria-label="Select end-to-end flow">
+            <option value="startup">1. Application Startup &amp; Home SSR</option>
+            <option value="auth">2. Auth (Signup / Login / Reset Password)</option>
+            <option value="browse">3. Browsing, Filtering &amp; Product Detail</option>
+            <option value="checkout">4. Cart → Checkout → Order → WhatsApp</option>
+            <option value="account">5. Account Orders &amp; Saved Addresses</option>
+            <option value="admin">6. Admin Dashboard &amp; Order Status API</option>
+            <option value="missing">7. Booking / Consultation / AI Flows (Not Found)</option>
+          </select>
+          <button class="btn" id="flowPrev">← Previous</button>
+          <button class="btn" id="flowNext">Next →</button>
+          <button class="btn" id="flowRestart">Restart</button>
+        </div>
+        <div class="flow-steps-pills" id="flowPills"></div>
+        <div class="flow-detail" id="flowDetail">
+          <noscript><p>Enable JavaScript to use the interactive step-through controls, or read the numbered sequences below.</p></noscript>
+        </div>
+      </div>
+
+      <h3>Order Placement Sequence Diagram (<code>POST /api/orders</code>)</h3>
+      <div class="svg-box">
+        <svg class="diagram" viewBox="0 0 860 270" role="img" aria-label="Sequence diagram for checkout and order placement">
+          <defs><marker id="arr3" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c25e1a"/></marker></defs>
+          <rect x="20" y="15" width="130" height="32" rx="6" fill="#fff2e8" stroke="#c25e1a"/><text x="85" y="35" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1917">Checkout UI</text>
+          <rect x="230" y="15" width="145" height="32" rx="6" fill="#f4efe8" stroke="#57534e"/><text x="302" y="35" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1917">POST /api/orders</text>
+          <rect x="455" y="15" width="150" height="32" rx="6" fill="#dcfce7" stroke="#15803d"/><text x="530" y="35" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1917">MongoDB (Models)</text>
+          <rect x="685" y="15" width="150" height="32" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="760" y="35" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1917">WhatsApp / Client</text>
+
+          <line x1="85" y1="47" x2="85" y2="255" stroke="#a8a29e" stroke-dasharray="4 3"/>
+          <line x1="302" y1="47" x2="302" y2="255" stroke="#a8a29e" stroke-dasharray="4 3"/>
+          <line x1="530" y1="47" x2="530" y2="255" stroke="#a8a29e" stroke-dasharray="4 3"/>
+          <line x1="760" y1="47" x2="760" y2="255" stroke="#a8a29e" stroke-dasharray="4 3"/>
+
+          <line x1="85" y1="75" x2="296" y2="75" stroke="#c25e1a" stroke-width="1.6" marker-end="url(#arr3)"/>
+          <text x="190" y="69" text-anchor="middle" font-size="10.5" fill="#1c1917">1. { items:[{productId, qty}], address }</text>
+
+          <line x1="302" y1="102" x2="524" y2="102" stroke="#c25e1a" stroke-width="1.6" marker-end="url(#arr3)"/>
+          <text x="415" y="96" text-anchor="middle" font-size="10.5" fill="#1c1917">2. Product.find() + User.findById()</text>
+
+          <line x1="302" y1="130" x2="524" y2="130" stroke="#c25e1a" stroke-width="1.6" marker-end="url(#arr3)"/>
+          <text x="415" y="124" text-anchor="middle" font-size="10.5" fill="#1c1917">3. Order.countDocuments(1hr &lt; 5)</text>
+
+          <line x1="302" y1="158" x2="524" y2="158" stroke="#c25e1a" stroke-width="1.6" marker-end="url(#arr3)"/>
+          <text x="415" y="152" text-anchor="middle" font-size="10.5" fill="#1c1917">4. Counter.findOneAndUpdate($inc seq)</text>
+
+          <line x1="302" y1="186" x2="524" y2="186" stroke="#c25e1a" stroke-width="1.6" marker-end="url(#arr3)"/>
+          <text x="415" y="180" text-anchor="middle" font-size="10.5" fill="#1c1917">5. Order.create(server-calculated total)</text>
+
+          <line x1="296" y1="214" x2="91" y2="214" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr3)"/>
+          <text x="190" y="208" text-anchor="middle" font-size="10.5" fill="#15803d">6. 201 { orderId: "ORD-..." }</text>
+
+          <line x1="85" y1="240" x2="754" y2="240" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr3)"/>
+          <text x="420" y="234" text-anchor="middle" font-size="10.5" fill="#1d4ed8">7. clearCart() + router.push('/order-confirmed') + open wa.me</text>
+        </svg>
+        <div class="diag-alt"><strong>Text Alternative:</strong> Checkout UI sends product IDs, quantities, and address to <code>POST /api/orders</code>. Server checks auth, re-fetches products from MongoDB, validates <code>isInStock</code> &amp; <code>minOrderQty</code>, enforces max 5 orders/hour, increments atomic <code>Counter</code> for <code>ORD-YYYYMMDD-0001</code>, inserts <code>Order</code>, returns 201, and UI redirects to <code>/order-confirmed</code> while opening WhatsApp.</div>
+      </div>
+
+      <h3>All Major Flows (Compact Reference &amp; Traces)</h3>
+
+      <details open>
+        <summary>Flow 1: Application Startup &amp; Home SSR (<code>/</code>)</summary>
+        <p><strong>Summary:</strong> Root layout wraps the app in NextAuth <code>SessionProvider</code>; Storefront layout adds <code>CartProvider</code>, <code>AnnouncementBar</code>, <code>Navbar</code>, <code>Footer</code>, <code>CartDrawer</code>, <code>FloatingWhatsApp</code>, and <code>MobileBottomNav</code>. <code>HomePage</code> fetches weekly notice from MongoDB <code>Settings</code> (falling back to hardcoded defaults if DB fails), while client widgets load products via <code>/api/products</code>.</p>
+        <p><strong>States &amp; Edge Cases:</strong> Loading skeletons (<code>ProductCardSkeleton</code>), empty fallback (&ldquo;fresh batches are being prepared!&rdquo;), and silent DB catch in <code>HomePage</code>. <strong>Bug:</strong> If an admin visits storefront, <code>(storefront)/layout.tsx</code> redirects to <code>/admin/dashboard</code> (404).</p>
+        <div class="trace-line">User visits / → RootLayout (SessionProvider) → StorefrontLayout (CartProvider) → HomePage SSR → connectDB() + Settings.findById('global') → HTML stream → MostLovedSection &amp; TabbedProducts fetch GET /api/products → Product.find() → JSON → ProductCard grid</div>
+      </details>
+
+      <details>
+        <summary>Flow 2: Signup, Login, Logout, Forgot &amp; Reset Password (<code>/auth</code>)</summary>
+        <p><strong>Summary:</strong> Supports Email/Password registration + login, Google OAuth, and Phone OTP (hidden in UI). Rate-limited via MongoDB <code>RateLimit</code>, bot-protected via Cloudflare Turnstile (auto-skipped if <code>TURNSTILE_SECRET_KEY</code> unset), and passwords hashed with bcrypt (12 rounds).</p>
+        <p><strong>Validation &amp; Errors:</strong> Zod schemas in <code>src/lib/auth/validation.ts</code>; 400 invalid input/duplicate email, 403 Turnstile fail, 429 rate limit exceeded. Forgot password always returns 200 generic message to prevent email enumeration.</p>
+        <div class="trace-line">AuthPage form → POST /api/auth/register → checkRateLimit + verifyTurnstile + RegisterSchema → hashPassword → User.create(role:'customer') → signIn('credentials') → NextAuth jwt/session callbacks → JWT cookie → redirect</div>
+      </details>
+
+      <details>
+        <summary>Flow 3: Browsing, Filtering, Searching &amp; Product Detail (<code>/products/**</code>)</summary>
+        <p><strong>Summary:</strong> <code>/products</code> uses client-side state + 400ms debounced search calling <code>GET /api/products</code>. <code>/products/[category]</code> validates category slug on the server (<code>notFound()</code> if missing) then renders client filter grid. <code>/products/item/[slug]</code> renders full SSR product details + JSON-LD schema + 4 related items + quantity stepper.</p>
+        <p><strong>States:</strong> Out-of-stock disables Add button and shows OOS badge; mobile sticky bar appears via <code>IntersectionObserver</code>.</p>
+        <div class="trace-line">User types search / clicks category → ProductList useEffect → GET /api/products?category=&amp;sort=&amp;search= → mongo-sanitize + escaped regex + Product.find({isDeleted:false,isVisible:true}) → JSON → ProductCard[]</div>
+      </details>
+
+      <details>
+        <summary>Flow 4: Cart → Checkout → Order Creation → WhatsApp Handoff (<code>/checkout</code>)</summary>
+        <p><strong>Summary:</strong> Cart lives in <code>localStorage</code> (<code>talheri_cart</code>). Checkout requires authenticated session (redirects to <code>/auth?next=/checkout</code>) and non-empty cart. Step 1 loads saved addresses (or creates new with India Post pincode lookup); Step 2 requires legal checkbox + shows disclaimer; Step 3 calls <code>POST /api/orders</code> and opens WhatsApp <code>wa.me</code>.</p>
+        <p><strong>Concurrency, Time Zones &amp; Stock Audit:</strong> From <code>benchmarks/concurrency/test_concurrency.js</code> and <code>orders/route.ts</code>: (1) Stock is boolean <code>isInStock</code>—no numeric stock counter or decrement write path exists, so there is no overselling race condition or DB transaction locking. (2) Sequential <code>orderId</code> uses atomic <code>Counter.findOneAndUpdate(..., {$inc:{seq:1}}, {upsert:true})</code>. (3) Date prefix uses <code>new Date().toISOString().slice(0,10)</code> (UTC date, not IST). (4) Anti-spam limit checks <code>Order.countDocuments</code> in last 1 hour (&ge; 5 returns 429).</p>
+        <div class="trace-line">Checkout Step 2 &ldquo;Place Order&rdquo; → POST /api/orders → requireAuth() → CreateOrderSchema → Product.find() + isInStock + minOrderQty + server subtotal → 5/hr check → generateOrderId() (Counter $inc) → Order.create() → 201 → WhatsApp wa.me + /order-confirmed</div>
+      </details>
+
+      <details>
+        <summary>Flow 5: Account Orders &amp; Saved Addresses (<code>/account/**</code>)</summary>
+        <p><strong>Summary:</strong> <code>/account</code> shows recent 10 orders. <code>/account/orders</code> filters by status (<code>all</code>, <code>placed</code>, <code>acknowledged</code>, <code>fulfilled</code>, <code>cancelled</code>) and offers a &ldquo;Resend&rdquo; WhatsApp button for <code>placed</code> orders. <code>/account/addresses</code> supports full CRUD on <code>User.savedAddresses</code> and prevents deleting the default address in UI.</p>
+        <div class="trace-line">AddressesPage → GET/POST/PUT/DELETE /api/users/me/addresses → requireAuth() → AddressSchema → User.findById() → mutate savedAddresses[] → user.save() → JSON → UI state update</div>
+      </details>
+
+      <details>
+        <summary>Flow 6: Explore Farm Diaries &amp; Contact Form (<code>/explore</code>, <code>/contact</code>)</summary>
+        <p><strong>Summary:</strong> <code>/explore</code> fetches <code>GET /api/explore</code> (<code>BlogPost</code> image/video masonry grid + modal). <code>/contact</code> uses <code>ContactForm.tsx</code> to build a formatted WhatsApp message client-side—no backend form submission or email API is called.</p>
+        <div class="trace-line">ExplorePage → GET /api/explore → BlogPost.find().sort({createdAt:-1}) → Masonry UI | ContactForm submit → encodeURIComponent → window.open('https://wa.me/...')</div>
+      </details>
+
+      <details>
+        <summary>Flow 7: Admin Analytics &amp; Unwired Admin APIs (<code>/admin/**</code>)</summary>
+        <p><strong>Summary:</strong> Admin SSR pages (<code>/admin</code>, <code>/admin/orders</code>, <code>/admin/customers</code>, <code>/admin/reports</code>, <code>/admin/sales</code>) query MongoDB directly without auth checks. Meanwhile, backend routes <code>/api/admin/products/**</code>, <code>/api/admin/settings</code>, and <code>PATCH /api/orders/[id]/status</code> DO enforce <code>requireAdmin()</code> and write <code>AuditLog</code>, but have no UI calling them.</p>
+        <div class="trace-line">Visit /admin → DashboardPage SSR (NO requireAdmin!) → Order.aggregate() + Product.find() + User.countDocuments() → Recharts UI (broken nav links to /sales, /orders without /admin prefix)</div>
+      </details>
+
+      <details>
+        <summary>Flow 8: Booking, Consultation &amp; AI Flows (<span class="badge b-notfound">NOT FOUND</span>)</summary>
+        <p><strong>Summary:</strong> None exist. There are no appointment slots, time-zone booking rules, consultation rooms (chat/audio/video), double-booking locks, or AI recommendations/chatbots anywhere in <code>src/</code>.</p>
+      </details>
+    </section>
+
+    <!-- ==================== SECTION 6 ==================== -->
+    <section class="doc-section" id="sec-6">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 6 · Dedicated AI Audit</div>
+          <h2 class="sec-title">AI in This Project (Verified Truth vs. Prompt Assumption)</h2>
+        </div>
+        <span class="badge b-notfound">0 Runtime AI Features in src/</span>
+      </div>
+
+      <div class="callout warn">
+        <strong>What the AI Does — and What It Does NOT Do:</strong><br>
+        <strong>What it DOES:</strong> Nothing at runtime. Zero AI models, LLM SDKs, prompts, embeddings, vector databases, RAG pipelines, or AI API routes exist inside <code>src/</code> or <code>scripts/</code>.<br>
+        <strong>What it DOES NOT do:</strong> It does not answer customer questions, recommend products, parse orders, run consultations, or summarize reviews. All pricing, search, filtering, and WhatsApp message formatting are 100% deterministic JavaScript/MongoDB code.
+      </div>
+
+      <h3>Why Are There ML/AI Files in <code>benchmarks/</code> and <code>stitch_design_assets/</code>?</h3>
+      <p>While inspecting the workspace, we found two non-application folders that explain why someone might mistake this folder for having AI or unrelated automation features—plus clear evidence that AI coding assistants edited <code>src/</code> at different times:</p>
+
+      <div class="filter-bar">
+        <input id="aiSearch" type="search" placeholder="Filter AI/artifact audit table..." aria-label="Filter AI audit table">
+        <select id="aiStatusFilter" aria-label="Filter by status">
+          <option value="all">All Statuses</option>
+          <option value="NOT FOUND">NOT FOUND</option>
+          <option value="UNUSED/UNCLEAR">UNUSED/UNCLEAR</option>
+          <option value="SUSPECTED ISSUE">SUSPECTED ISSUE</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table id="aiTable">
+          <thead>
+            <tr><th>Artifact / Capability</th><th>Location Checked</th><th>Actual Finding</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Runtime LLM / Chatbot / Booking AI</td>
+              <td>All of <code>src/**</code>, <code>scripts/**</code>, <code>node_modules</code></td>
+              <td>No OpenAI, Anthropic, Gemini, LangChain, Vercel AI SDK, or inference endpoints found.</td>
+              <td><span class="badge b-notfound">NOT FOUND</span></td>
+            </tr>
+            <tr>
+              <td>RAG, Embeddings, Vector Search, Agents</td>
+              <td><code>src/lib/models.ts</code>, <code>src/app/api/**</code></td>
+              <td>No vector indexes, embedding schemas, tool calls, or agent loops exist.</td>
+              <td><span class="badge b-notfound">NOT FOUND</span></td>
+            </tr>
+            <tr>
+              <td>Keras / TFLite Keyword Spotting Scripts</td>
+              <td><code>benchmarks/inspect_*.py</code>, <code>measure_latency.py</code>, <code>list_h5_datasets.py</code>, <code>verify_exact.py</code></td>
+              <td>9 stray Python scripts referencing external paths (<code>C:\Users\chech\ML-KWS-for-MCU\...</code>, resumes, GitHub profile). Completely disconnected from Next.js app.</td>
+              <td><span class="badge b-unused">UNUSED/UNCLEAR</span></td>
+            </tr>
+            <tr>
+              <td>Stitch &ldquo;EcoSync / Veridian Flow&rdquo; Mockups</td>
+              <td><code>stitch_design_assets/*.html</code>, <code>design_system_spec.md</code></td>
+              <td>Static HTML mockups for an unrelated energy/water dashboard (uses Tailwind CDN + Google Fonts). Not imported by <code>src/</code>.</td>
+              <td><span class="badge b-unused">UNUSED/UNCLEAR</span></td>
+            </tr>
+            <tr>
+              <td>AI-Assistant Residue in <code>src/</code></td>
+              <td><code>contact/page.tsx</code>, <code>src/lib/utils.ts</code>, <code>src/app/admin/*</code></td>
+              <td><code>contact/page.tsx</code> copies an image from <code>C:\Users\chech\.gemini\antigravity-ide\brain\...</code>; shadcn overwrote <code>utils.ts</code>; admin template retains &ldquo;Rexora / Oripio Sajib&rdquo; text.</td>
+              <td><span class="badge b-issue">SUSPECTED ISSUE</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>AI Sequence Diagram</h3>
+      <div class="svg-box">
+        <svg class="diagram" viewBox="0 0 760 110" role="img" aria-label="AI usage status diagram showing no AI pipeline exists">
+          <rect x="20" y="25" width="170" height="55" rx="8" fill="#fff2e8" stroke="#c25e1a"/>
+          <text x="105" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">User Action</text>
+          <text x="105" y="67" text-anchor="middle" font-size="10.5" fill="#57534e">Search / Checkout / Contact</text>
+
+          <rect x="275" y="25" width="200" height="55" rx="8" fill="#f4efe8" stroke="#57534e"/>
+          <text x="375" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">Next.js Deterministic Code</text>
+          <text x="375" y="67" text-anchor="middle" font-size="10.5" fill="#57534e">Regex filter · Arithmetic · wa.me</text>
+
+          <rect x="560" y="25" width="180" height="55" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-dasharray="5 3"/>
+          <text x="650" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">AI Provider / LLM</text>
+          <text x="650" y="67" text-anchor="middle" font-size="10.5" fill="#b91c1c">NOT CONNECTED (0 calls)</text>
+
+          <line x1="190" y1="52" x2="270" y2="52" stroke="#c25e1a" stroke-width="2"/>
+          <line x1="475" y1="52" x2="555" y2="52" stroke="#b91c1c" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="515" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">✕</text>
+        </svg>
+        <div class="diag-alt"><strong>Text Alternative:</strong> User actions go to Next.js deterministic code (regex search, price math, WhatsApp URL builder). There is a broken/absent link to any AI Provider or LLM.</div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 7 ==================== -->
+    <section class="doc-section" id="sec-7">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 7 · Low-Level Design (LLD)</div>
+          <h2 class="sec-title">Routes, APIs, Components, Schemas &amp; State Machines</h2>
+        </div>
+        <span class="badge b-verified">All 18 API routes &amp; 10 models</span>
+      </div>
+
+      <h3>Frontend Routes Inventory</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Path</th><th>File</th><th>Rendering</th><th>Purpose &amp; Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>/</code></td><td><code>src/app/(storefront)/page.tsx</code></td><td>SSR + Client sections</td><td>Storefront homepage (Hero, Occasions, Categories, Most Loved, Weekly Banner, Tabs, Reviews, WhatsApp, Promise)</td></tr>
+            <tr><td><code>/products</code></td><td><code>src/app/(storefront)/products/page.tsx</code></td><td>Client (<code>Suspense</code>)</td><td>All products with category tabs, debounced search, sort dropdown</td></tr>
+            <tr><td><code>/products/[category]</code></td><td><code>products/[category]/page.tsx</code> + <code>CategoryProductsClient.tsx</code></td><td>SSR + Client</td><td>Category-specific catalog with metadata &amp; breadcrumbs</td></tr>
+            <tr><td><code>/products/item/[slug]</code></td><td><code>products/item/[slug]/page.tsx</code> + <code>ProductDetailClient.tsx</code></td><td>SSR + Client</td><td>Product detail, JSON-LD SEO, qty stepper, accordions, WhatsApp enquiry, related products</td></tr>
+            <tr><td><code>/explore</code></td><td><code>src/app/(storefront)/explore/page.tsx</code></td><td>Client</td><td>Farm Diaries masonry gallery + modal from <code>GET /api/explore</code></td></tr>
+            <tr><td><code>/about</code>, <code>/contact</code></td><td><code>about/page.tsx</code>, <code>contact/page.tsx</code></td><td>SSR (+ Client form)</td><td>Brand story, YouTube/Facebook video embeds, WhatsApp contact form, Google Map</td></tr>
+            <tr><td><code>/auth</code>, <code>/forgot-password</code>, <code>/reset-password</code></td><td><code>(storefront)/auth/page.tsx</code> etc.</td><td>Client</td><td>Sign in/up, Google OAuth, hidden Phone OTP, Turnstile, password reset</td></tr>
+            <tr><td><code>/checkout</code>, <code>/order-confirmed</code></td><td><code>checkout/page.tsx</code>, <code>order-confirmed/page.tsx</code></td><td>Client / SSR</td><td>3-step address → review → WhatsApp checkout; confirmation page</td></tr>
+            <tr><td><code>/account</code>, <code>/account/orders</code>, <code>/account/addresses</code></td><td><code>account/**/page.tsx</code></td><td>Client (auth-gated)</td><td>Customer order summary, filterable order history, saved address CRUD</td></tr>
+            <tr><td><code>/privacy</code>, <code>/terms</code>, <code>/refund-policy</code>, <code>/shipping-policy</code>, <code>/offline</code></td><td><code>(storefront)/*/page.tsx</code>, <code>offline/page.tsx</code></td><td>Static / Client</td><td>Legal policy pages (dated June 18, 2026) and offline fallback UI</td></tr>
+            <tr><td><code>/admin</code>, <code>/admin/orders</code>, <code>/admin/customers</code>, <code>/admin/reports</code>, <code>/admin/sales</code>, <code>/admin/profile</code></td><td><code>src/app/admin/**/page.tsx</code></td><td>SSR + Client charts</td><td>Admin analytics dashboard <span class="badge b-issue">NO AUTH GUARD</span>; <code>profile</code> is static Rexora mockup</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Complete Backend API Route Inventory</h3>
+      <div class="filter-bar">
+        <input id="apiSearch" type="search" placeholder="Filter API path, auth, or file..." aria-label="Filter API endpoints">
+        <select id="apiAuthFilter" aria-label="Filter API by auth requirement">
+          <option value="all">All Auth Levels</option>
+          <option value="Public">Public</option>
+          <option value="Customer / Auth">requireAuth()</option>
+          <option value="Admin">requireAdmin()</option>
+          <option value="NONE (BUG)">NONE (BUG)</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table id="apiTable">
+          <thead>
+            <tr><th>Method &amp; Path</th><th>Auth Guard</th><th>Input &amp; Validation</th><th>DB / Side Effects &amp; Responses</th><th>Source File</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>GET/POST /api/auth/[...nextauth]</code></td><td>Public</td><td>Credentials (email/pw or phone/otp) or Google OAuth</td><td>Creates/reads <code>User</code>, issues JWT cookie (30d customer / 8h admin).</td><td><code>src/app/api/auth/[...nextauth]/route.ts</code></td></tr>
+            <tr><td><code>POST /api/auth/register</code></td><td>Public</td><td><code>RegisterSchema</code> (name, email, pw&ge;8, turnstileToken)</td><td>Rate limit 5/hr/IP, Turnstile, bcrypt(12), creates customer <code>User</code>. 201 / 400 / 403 / 429.</td><td><code>src/app/api/auth/register/route.ts</code></td></tr>
+            <tr><td><code>POST /api/auth/forgot-password</code></td><td>Public</td><td><code>ForgotPasswordSchema</code> (email, turnstileToken)</td><td>Rate limit 3/30m/IP, creates SHA-256 <code>PasswordResetToken</code> (20m TTL), sends Resend/console email. Always 200.</td><td><code>src/app/api/auth/forgot-password/route.ts</code></td></tr>
+            <tr><td><code>POST /api/auth/reset-password</code></td><td>Public</td><td><code>ResetPasswordSchema</code> (token, password&ge;8)</td><td>Rate limit 5/15m/IP, marks token used, updates password &amp; increments <code>authVersion</code>. 200 / 400 / 429.</td><td><code>src/app/api/auth/reset-password/route.ts</code></td></tr>
+            <tr><td><code>POST /api/auth/phone/send-otp</code></td><td>Public</td><td><code>SendOtpSchema</code> (IN phone, turnstileToken)</td><td>Rate limit 5/10m/IP &amp; 3/15m/phone, sends OTP via MSG91 or dev console mock. 200 / 400 / 403 / 429.</td><td><code>src/app/api/auth/phone/send-otp/route.ts</code></td></tr>
+            <tr><td><code>GET /api/products</code></td><td>Public</td><td>Query: <code>category</code>, <code>mostLoved</code>, <code>tag</code>, <code>sort</code>, <code>limit</code>(&le;50), <code>page</code>, <code>search</code></td><td>Sanitized query; lists visible, non-deleted <code>Product</code>s populated with <code>Category</code>. 200 / 500.</td><td><code>src/app/api/products/route.ts</code></td></tr>
+            <tr><td><code>GET /api/categories</code></td><td>Public</td><td>None</td><td>Returns all <code>Category</code> docs sorted by <code>sortOrder</code>. 200 / 500.</td><td><code>src/app/api/categories/route.ts</code></td></tr>
+            <tr><td><code>GET /api/settings</code></td><td>Public</td><td>None</td><td>Returns <code>Settings.findById('global')</code> or <code>{}</code>. 200 / 500.</td><td><code>src/app/api/settings/route.ts</code></td></tr>
+            <tr><td><code>GET /api/explore</code></td><td>Public</td><td>None</td><td>Returns all <code>BlogPost</code> docs sorted newest first. 200 / 500.</td><td><code>src/app/api/explore/route.ts</code></td></tr>
+            <tr><td><code>POST /api/explore</code></td><td>Admin</td><td>JSON: <code>mediaUrl</code>, <code>mediaType</code>, <code>caption</code></td><td>Creates <code>BlogPost</code>. 201 / 400 / 401 / 403.</td><td><code>src/app/api/explore/route.ts</code></td></tr>
+            <tr><td><code>DELETE /api/explore?id=</code></td><td>Admin</td><td>Query: <code>id</code></td><td>Deletes <code>BlogPost</code> by ID. 200 / 400 / 404.</td><td><code>src/app/api/explore/route.ts</code></td></tr>
+            <tr><td><code>POST /api/orders</code></td><td>Customer / Auth</td><td><code>CreateOrderSchema</code> (1-20 items, Indian <code>AddressSchema</code>)</td><td>Re-fetches products, checks <code>isInStock</code> &amp; <code>minOrderQty</code>, rate limit 5 orders/hr/user, atomic <code>Counter</code> ID, creates <code>Order</code>. 201 / 400 / 429.</td><td><code>src/app/api/orders/route.ts</code></td></tr>
+            <tr><td><code>GET /api/orders</code></td><td>Customer / Auth</td><td>Query: <code>page</code>, <code>limit</code>(&le;50), <code>status</code></td><td>Admins get all orders; customers get only <code>customerId === userId</code>. 200 / 401.</td><td><code>src/app/api/orders/route.ts</code></td></tr>
+            <tr><td><code>GET /api/orders/[id]</code></td><td>Customer / Auth</td><td>Param: <code>id</code> (sanitized)</td><td>Returns single <code>Order</code> if admin or owner. 200 / 403 / 404.</td><td><code>src/app/api/orders/[id]/route.ts</code></td></tr>
+            <tr><td><code>PATCH /api/orders/[id]/status</code></td><td>Admin</td><td><code>status</code> (4 enums), optional <code>adminNotes</code></td><td>Updates status + appends <code>statusHistory</code> + creates <code>AuditLog</code>. 200 / 400 / 404.</td><td><code>src/app/api/orders/[id]/status/route.ts</code></td></tr>
+            <tr><td><code>GET/PUT /api/users/me</code></td><td>Customer / Auth</td><td>PUT: <code>UpdateProfileSchema</code> (name, phone)</td><td>Reads/updates profile excluding password. 200 / 400 / 404.</td><td><code>src/app/api/users/me/route.ts</code></td></tr>
+            <tr><td><code>GET/POST/PUT/DELETE /api/users/me/addresses</code></td><td>Customer / Auth</td><td><code>AddressSchema</code> (or <code>?id=</code> for DELETE)</td><td>Manages embedded <code>User.savedAddresses</code> &amp; default flag. 200 / 400 / 404.</td><td><code>src/app/api/users/me/addresses/route.ts</code></td></tr>
+            <tr><td><code>GET/POST /api/admin/products</code></td><td>Admin</td><td>GET: <code>search</code>, <code>limit</code>; POST: <code>ProductSchema</code></td><td>Lists all non-deleted products; creates product with initial <code>priceHistory</code> + <code>AuditLog</code>. 200/201/409.</td><td><code>src/app/api/admin/products/route.ts</code></td></tr>
+            <tr><td><code>GET/PUT/DELETE /api/admin/products/[id]</code></td><td>Admin</td><td>Param: <code>id</code>; PUT: allowed fields list</td><td>Reads/updates (tracks <code>priceHistory</code>)/soft-deletes product + <code>AuditLog</code>. 200 / 404.</td><td><code>src/app/api/admin/products/[id]/route.ts</code></td></tr>
+            <tr><td><code>PATCH /api/admin/products/[id]/toggle</code></td><td>Admin</td><td><code>field</code> (5 booleans), <code>value</code></td><td>Toggles boolean flag + creates <code>AuditLog</code>. 200 / 400 / 404.</td><td><code>src/app/api/admin/products/[id]/toggle/route.ts</code></td></tr>
+            <tr><td><code>PATCH /api/admin/settings</code></td><td>Admin</td><td>Allowed keys (shopName, WhatsApp, notice, announcement)</td><td>Upserts <code>Settings('global')</code> + creates <code>AuditLog</code>. 200 / 500.</td><td><code>src/app/api/admin/settings/route.ts</code></td></tr>
+            <tr><td><code>GET /api/admin/temp-seed</code></td><td><span class="badge b-issue">NONE (BUG)</span></td><td>None</td><td>Upserts 4 categories &amp; 9 products with Unsplash URLs without auth!</td><td><code>src/app/api/admin/temp-seed/route.ts</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Database Entities &amp; Relationships (<code>src/lib/models.ts</code>)</h3>
+      <div class="svg-box">
+        <svg class="diagram" viewBox="0 0 860 320" role="img" aria-label="MongoDB Mongoose entity relationship diagram">
+          <defs><marker id="arr4" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#15803d"/></marker></defs>
+          <rect x="20" y="20" width="190" height="105" rx="8" fill="#dcfce7" stroke="#15803d"/>
+          <text x="115" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">User</text>
+          <text x="30" y="58" font-size="10.5" fill="#1c1917">_id, name, email (uniq sparse)</text>
+          <text x="30" y="74" font-size="10.5" fill="#1c1917">phone (uniq partial), googleId</text>
+          <text x="30" y="90" font-size="10.5" fill="#1c1917">role: customer | admin, authVersion</text>
+          <text x="30" y="106" font-size="10.5" fill="#1c1917">savedAddresses[] (embedded)</text>
+
+          <rect x="290" y="20" width="235" height="120" rx="8" fill="#dcfce7" stroke="#15803d"/>
+          <text x="407" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">Order</text>
+          <text x="300" y="58" font-size="10.5" fill="#1c1917">orderId (uniq ORD-YYYYMMDD-NNNN)</text>
+          <text x="300" y="74" font-size="10.5" fill="#1c1917">customerId → User (_id)</text>
+          <text x="300" y="90" font-size="10.5" fill="#1c1917">items[]: productId, qty, priceAtOrder</text>
+          <text x="300" y="106" font-size="10.5" fill="#1c1917">estimatedTotal, address{}, whatsappSent</text>
+          <text x="300" y="122" font-size="10.5" fill="#1c1917">status, statusHistory[]</text>
+
+          <rect x="600" y="20" width="235" height="120" rx="8" fill="#dcfce7" stroke="#15803d"/>
+          <text x="717" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">Product</text>
+          <text x="610" y="58" font-size="10.5" fill="#1c1917">name, slug (uniq), category → Category</text>
+          <text x="610" y="74" font-size="10.5" fill="#1c1917">unitType (weight|piece), pricePerUnit</text>
+          <text x="610" y="90" font-size="10.5" fill="#1c1917">unitSize, minOrderQty, orderStep</text>
+          <text x="610" y="106" font-size="10.5" fill="#1c1917">isVisible, isInStock, isDeleted</text>
+          <text x="610" y="122" font-size="10.5" fill="#1c1917">tags[], priceHistory[]</text>
+
+          <rect x="600" y="185" width="235" height="75" rx="8" fill="#f4efe8" stroke="#57534e"/>
+          <text x="717" y="206" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">Category</text>
+          <text x="610" y="224" font-size="10.5" fill="#1c1917">name (uniq), slug (uniq), sortOrder</text>
+          <text x="610" y="240" font-size="10.5" fill="#1c1917">description, imageUrl</text>
+
+          <rect x="20" y="175" width="190" height="80" rx="8" fill="#fef3c7" stroke="#b45309"/>
+          <text x="115" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">PasswordResetToken</text>
+          <text x="30" y="213" font-size="10.5" fill="#1c1917">userId → User, tokenHash</text>
+          <text x="30" y="229" font-size="10.5" fill="#1c1917">expiresAt (TTL=0), usedAt</text>
+
+          <rect x="290" y="175" width="235" height="120" rx="8" fill="#f4efe8" stroke="#57534e"/>
+          <text x="407" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">Supporting Models (5)</text>
+          <text x="300" y="215" font-size="10.5" fill="#1c1917">• Counter (_id, seq) — atomic order IDs</text>
+          <text x="300" y="232" font-size="10.5" fill="#1c1917">• Settings (_id:'global', weeklyNotice, WhatsApp)</text>
+          <text x="300" y="249" font-size="10.5" fill="#1c1917">• AuditLog (action, adminId, targetType, changes)</text>
+          <text x="300" y="266" font-size="10.5" fill="#1c1917">• BlogPost (mediaUrl, mediaType, caption, likes)</text>
+          <text x="300" y="283" font-size="10.5" fill="#1c1917">• RateLimit (key+action uniq, count, expiresAt TTL)</text>
+
+          <line x1="210" y1="65" x2="285" y2="65" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr4)"/>
+          <line x1="595" y1="75" x2="530" y2="75" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr4)"/>
+          <line x1="717" y1="185" x2="717" y2="145" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr4)"/>
+          <line x1="115" y1="175" x2="115" y2="130" stroke="#b45309" stroke-width="1.6" marker-end="url(#arr4)"/>
+        </svg>
+        <div class="diag-alt"><strong>Text Alternative:</strong> <code>User</code> links 1-to-many to <code>Order</code> and <code>PasswordResetToken</code>; <code>Category</code> links 1-to-many to <code>Product</code>; <code>Order.items[].productId</code> references <code>Product</code>. Supporting collections: <code>Counter</code>, <code>Settings</code>, <code>AuditLog</code>, <code>BlogPost</code>, <code>RateLimit</code>.</div>
+      </div>
+
+      <h3>Order Status State Machine</h3>
+      <div class="svg-box">
+        <svg class="diagram" viewBox="0 0 760 115" role="img" aria-label="Order status state machine diagram">
+          <defs><marker id="arr5" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c25e1a"/></marker></defs>
+          <rect x="20" y="32" width="130" height="44" rx="22" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+          <text x="85" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">placed (default)</text>
+
+          <rect x="220" y="15" width="150" height="40" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="295" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">acknowledged</text>
+
+          <rect x="440" y="15" width="130" height="40" rx="20" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+          <text x="505" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">fulfilled</text>
+
+          <rect x="330" y="70" width="130" height="36" rx="18" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+          <text x="395" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">cancelled</text>
+
+          <line x1="150" y1="45" x2="215" y2="36" stroke="#c25e1a" stroke-width="1.7" marker-end="url(#arr5)"/>
+          <line x1="370" y1="35" x2="435" y2="35" stroke="#c25e1a" stroke-width="1.7" marker-end="url(#arr5)"/>
+          <line x1="145" y1="64" x2="325" y2="85" stroke="#b91c1c" stroke-width="1.4" marker-end="url(#arr5)"/>
+        </svg>
+        <div class="diag-alt"><strong>Text Alternative:</strong> Orders start as <code>placed</code>. Note: <code>PATCH /api/orders/[id]/status</code> validates that status is one of <code>['placed','acknowledged','fulfilled','cancelled']</code>, without enforcing strict transition guards (an admin can jump between any two valid statuses), and records each change in <code>statusHistory</code> and <code>AuditLog</code>.</div>
+      </div>
+
+      <h3>Key Component State, Hooks &amp; Patterns</h3>
+      <ul>
+        <li><strong><code>CartContext</code> (<code>src/context/CartContext.tsx</code>):</strong> Manages <code>items: CartItem[]</code> and drawer <code>isOpen</code>; hydrates/persists to <code>localStorage</code> key <code>talheri_cart</code>; computes <code>itemCount</code> (unique product count, not sum of weights) and <code>estimatedTotal</code>.</li>
+        <li><strong><code>useToast</code> / <code>useIsMobile</code> (<code>src/hooks/</code>):</strong> <code>use-mobile.ts</code> &amp; <code>use-toast.ts</code> are standard shadcn hooks used by <code>src/components/ui/*</code>.</li>
+        <li><strong>Validation &amp; Error Handling:</strong> API routes validate bodies with Zod (<code>safeParse</code>), sanitize route params/search with <code>mongo-sanitize</code>, escape regex metacharacters on search, log errors via <code>console.error('[METHOD /path]', err)</code>, and return JSON <code>{ error }</code>.</li>
+      </ul>
+    </section>
+
+    <!-- ==================== SECTION 8 ==================== -->
+    <section class="doc-section" id="sec-8">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 8 · Annotated Map</div>
+          <h2 class="sec-title">File &amp; Folder Guide</h2>
+        </div>
+        <span class="badge b-verified">Searchable &amp; Filterable</span>
+      </div>
+
+      <h3>Annotated Folder Tree</h3>
+      <pre><code>tk2/
+├── benchmarks/             # 9 unrelated ML/KWS Python scripts + 2 tk2 static audit JS scripts
+├── public/                 # Static images (hero-photos/, stocks/), icon.svg, manifest.json, robots.txt, compressor.html
+├── scripts/
+│   └── seed.js             # CLI database seeder (categories, 9 products, admin user, global settings)
+├── src/
+│   ├── app/
+│   │   ├── (storefront)/   # Customer-facing pages (home, products, explore, about, contact, auth, checkout, account, policies)
+│   │   ├── admin/          # Admin analytics SSR + client pages (NO auth guard currently!)
+│   │   ├── api/            # 18 Route Handlers (auth, products, categories, orders, users, explore, settings, admin)
+│   │   ├── globals.css     # 4,112 lines: Tailwind v4 + Rexora dashboard tokens + custom storefront CSS
+│   │   ├── layout.tsx      # Root layout + SEO metadata + SessionProvider
+│   │   ├── not-found.tsx   # Custom 404 page
+│   │   ├── offline/        # Offline PWA fallback page
+│   │   └── sitemap.ts      # Dynamic XML sitemap reading Category &amp; Product from MongoDB
+│   ├── components/
+│   │   ├── dashboard/      # Admin UI widgets (header, metric cards, Recharts charts, top products, sales map)
+│   │   ├── home/           # Homepage sections (HeroSlider, OccasionGrid, CategoryCards, MostLoved, TabbedProducts, Reviews, etc.)
+│   │   ├── ui/             # ~54 shadcn/ui Radix/Tailwind primitive wrappers (button, card, badge, input, dialog, etc.)
+│   │   └── *.tsx           # Shared storefront components (Navbar, Footer, CartDrawer, ProductCard, ContactForm, etc.)
+│   ├── context/            # CartContext.tsx (localStorage-backed cart state)
+│   ├── hooks/              # use-mobile.ts, use-toast.ts
+│   ├── lib/
+│   │   ├── auth/           # email.ts, password.ts, rate-limit.ts, sms.ts, tokens.ts, turnstile.ts, validation.ts
+│   │   └── *.ts            # db.ts, models.ts, auth.ts, auth-guard.ts, server-utils.ts, utils.ts
+│   └── types/              # mongo-sanitize.d.ts
+└── stitch_design_assets/   # Unrelated "EcoSync / Veridian Flow" static HTML mockups &amp; design spec</code></pre>
+
+      <h3>Searchable File Guide</h3>
+      <div class="filter-bar">
+        <input id="fileSearch" type="search" placeholder="Search path, export, or role..." aria-label="Search file guide">
+        <select id="fileCatFilter" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="Core Lib">Core Lib</option>
+          <option value="Auth Lib">Auth Lib</option>
+          <option value="API Route">API Route</option>
+          <option value="Storefront Page">Storefront Page</option>
+          <option value="Admin Page">Admin Page</option>
+          <option value="Component">Component</option>
+          <option value="Script / Public">Script / Public</option>
+          <option value="Stray / Asset">Stray / Asset</option>
+        </select>
+        <select id="fileStatusFilter" aria-label="Filter by status">
+          <option value="all">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Broken/Buggy">Broken/Buggy</option>
+          <option value="Unused/Hidden">Unused/Hidden</option>
+          <option value="Unrelated">Unrelated</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table id="fileTable">
+          <thead>
+            <tr><th>File Path</th><th>Category</th><th>What It Does (Beginner + Technical)</th><th>Key Exports / Depends On</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>src/lib/db.ts</code></td><td>Core Lib</td><td>Connects to MongoDB once and caches the connection globally across requests.</td><td><code>connectDB()</code> · uses <code>mongoose</code>, <code>MONGODB_URI</code></td><td>Active</td></tr>
+            <tr><td><code>src/lib/models.ts</code></td><td>Core Lib</td><td>Defines all 10 database collections (schemas, validations, indexes).</td><td><code>Category, Product, User, PasswordResetToken, RateLimit, Order, Counter, Settings, AuditLog, BlogPost</code></td><td>Active</td></tr>
+            <tr><td><code>src/lib/auth.ts</code></td><td>Core Lib</td><td>Configures NextAuth login providers (Google, Email/Pw, Phone/OTP) &amp; JWT/session rules.</td><td><code>authOptions</code> · uses <code>db.ts</code>, <code>models.ts</code>, <code>password.ts</code>, <code>sms.ts</code></td><td>Active</td></tr>
+            <tr><td><code>src/lib/auth-guard.ts</code></td><td>Core Lib</td><td>Helper checks to block unauthenticated or non-admin API callers (with Next 15 fallback fetch).</td><td><code>requireAuth()</code>, <code>requireAdmin()</code> · uses <code>auth.ts</code></td><td>Active</td></tr>
+            <tr><td><code>src/lib/server-utils.ts</code></td><td>Core Lib</td><td>Atomically increments daily order counter to build IDs like <code>ORD-20260612-0001</code>.</td><td><code>generateOrderId()</code> · uses <code>Counter</code></td><td>Active</td></tr>
+            <tr><td><code>src/lib/utils.ts</code></td><td>Core Lib</td><td>Currently ONLY exports <code>cn()</code>. Missing 4 helpers imported by 5 storefront files!</td><td><code>cn()</code> (missing <code>cloudinaryUrl, calculatePrice, formatPrice, buildWhatsAppMessage</code>)</td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/lib/auth/validation.ts</code></td><td>Auth Lib</td><td>Zod input rules and Indian phone/email normalization helpers.</td><td><code>RegisterSchema, SendOtpSchema, ForgotPasswordSchema, normalizePhone</code></td><td>Active</td></tr>
+            <tr><td><code>src/lib/auth/password.ts</code></td><td>Auth Lib</td><td>Hashes &amp; verifies passwords using bcrypt (12 salt rounds).</td><td><code>hashPassword()</code>, <code>verifyPassword()</code></td><td>Active</td></tr>
+            <tr><td><code>src/lib/auth/rate-limit.ts</code></td><td>Auth Lib</td><td>Tracks IP/phone request counts in MongoDB; has TTL filter edge case.</td><td><code>checkRateLimit()</code> · uses <code>RateLimit</code></td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/lib/auth/tokens.ts</code></td><td>Auth Lib</td><td>Generates, hashes (SHA-256), and consumes 20-min password reset tokens.</td><td><code>createPasswordReset()</code>, <code>consumePasswordReset()</code></td><td>Active</td></tr>
+            <tr><td><code>src/lib/auth/email.ts</code></td><td>Auth Lib</td><td>Sends reset password emails via Resend or logs URL to console in dev.</td><td><code>sendPasswordResetEmail()</code> · uses <code>resend</code></td><td>Active</td></tr>
+            <tr><td><code>src/lib/auth/sms.ts</code></td><td>Auth Lib</td><td>Sends/verifies phone OTPs via MSG91 or mocks any 6 digits in console mode.</td><td><code>sendOtp()</code>, <code>verifyOtp()</code></td><td>Unused/Hidden</td></tr>
+            <tr><td><code>src/lib/auth/turnstile.ts</code></td><td>Auth Lib</td><td>Verifies Cloudflare Turnstile CAPTCHA token (auto-passes if secret unset).</td><td><code>verifyTurnstile()</code></td><td>Active</td></tr>
+            <tr><td><code>src/context/CartContext.tsx</code></td><td>Component</td><td>Provides shopping cart state &amp; actions across the storefront, saved in <code>localStorage</code>.</td><td><code>CartProvider</code>, <code>useCart()</code></td><td>Active</td></tr>
+            <tr><td><code>src/app/(storefront)/page.tsx</code></td><td>Storefront Page</td><td>Homepage combining hero slider, occasions, categories, most-loved, weekly notice, tabs, reviews.</td><td><code>HomePage</code> · uses <code>Settings</code> + <code>components/home/*</code></td><td>Active</td></tr>
+            <tr><td><code>src/app/(storefront)/layout.tsx</code></td><td>Storefront Page</td><td>Wraps storefront with Nav, Cart, Footer, WhatsApp button; has broken <code>/admin/dashboard</code> redirect.</td><td><code>StorefrontLayout</code></td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/app/(storefront)/auth/page.tsx</code></td><td>Storefront Page</td><td>Login/Signup UI (Google + Email; Phone OTP JSX exists but button commented out).</td><td><code>AuthPage</code> · redirects admin to missing <code>/admin/dashboard</code></td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/app/(storefront)/checkout/page.tsx</code></td><td>Storefront Page</td><td>3-step checkout (Address + India Post API → Review → Order API → WhatsApp).</td><td><code>CheckoutPage</code> · imports missing <code>utils.ts</code> funcs</td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/app/(storefront)/contact/page.tsx</code></td><td>Storefront Page</td><td>Contact page with video banner, WhatsApp form, and Google Map; contains local Windows path copy!</td><td><code>ContactPage</code> · uses <code>ContactForm</code></td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/app/(storefront)/products/**</code></td><td>Storefront Page</td><td>Catalog, category pages, and product detail SSR + JSON-LD SEO.</td><td><code>ProductsPage</code>, <code>CategoryPage</code>, <code>ProductDetailPage</code></td><td>Active</td></tr>
+            <tr><td><code>src/app/(storefront)/account/**</code></td><td>Storefront Page</td><td>Customer dashboard, order history with WhatsApp resend, and saved address CRUD.</td><td><code>AccountPage</code>, <code>CustomerOrdersPage</code>, <code>CustomerAddressesPage</code></td><td>Active</td></tr>
+            <tr><td><code>src/app/(storefront)/explore/page.tsx</code></td><td>Storefront Page</td><td>Farm Diaries photo/video masonry grid &amp; lightbox modal.</td><td><code>ExploreBlogPage</code> · fetches <code>/api/explore</code></td><td>Active</td></tr>
+            <tr><td><code>src/app/api/orders/route.ts</code></td><td>API Route</td><td>Creates server-priced orders with atomic ID &amp; 5/hr rate limit; lists customer/admin orders.</td><td><code>POST</code>, <code>GET</code> · uses <code>requireAuth</code>, <code>Order</code>, <code>Product</code></td><td>Active</td></tr>
+            <tr><td><code>src/app/api/orders/[id]/status/route.ts</code></td><td>API Route</td><td>Admin-only endpoint to update order status &amp; write <code>AuditLog</code> (no UI wired).</td><td><code>PATCH</code> · uses <code>requireAdmin</code></td><td>Unused/Hidden</td></tr>
+            <tr><td><code>src/app/api/admin/products/**</code></td><td>API Route</td><td>Admin-only CRUD &amp; boolean toggles for products with <code>AuditLog</code> (no UI wired).</td><td><code>GET, POST, PUT, DELETE, PATCH</code></td><td>Unused/Hidden</td></tr>
+            <tr><td><code>src/app/api/admin/temp-seed/route.ts</code></td><td>API Route</td><td>Unauthenticated GET route that overwrites/seeds 9 products with Unsplash URLs.</td><td><code>GET</code> (missing <code>requireAdmin()</code>!)</td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/app/admin/layout.tsx</code> &amp; <code>page.tsx</code></td><td>Admin Page</td><td>Unprotected admin shell &amp; dashboard with MongoDB aggregations; queries wrong fields (<code>shippingAddress.state</code>, <code>images</code>).</td><td><code>DashboardLayout</code>, <code>DashboardPage</code></td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/app/admin/orders/*</code>, <code>customers/*</code>, <code>reports/*</code>, <code>sales/*</code></td><td>Admin Page</td><td>Admin analytics sub-pages using Recharts; header links drop <code>/admin</code> prefix; action buttons unwired.</td><td><code>OrdersPage</code>, <code>CustomersPage</code>, <code>ReportsPage</code>, <code>SalesPage</code></td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/app/admin/profile/page.tsx</code></td><td>Admin Page</td><td>Static hardcoded &ldquo;Oripio Sajib / Rexora Inc.&rdquo; template mockup with no DB connection.</td><td><code>ProfilePage</code></td><td>Unused/Hidden</td></tr>
+            <tr><td><code>src/components/Navbar.tsx</code> &amp; <code>Footer.tsx</code></td><td>Component</td><td>Global navigation &amp; footer; Navbar links to <code>/admin/dashboard</code> (404), Footer links to <code>/how-to-order</code> (404).</td><td><code>Navbar</code>, <code>Footer</code></td><td>Broken/Buggy</td></tr>
+            <tr><td><code>src/components/ui/*.tsx</code> (~54 files)</td><td>Component</td><td>Grouped shadcn/ui Radix UI primitives (buttons, cards, inputs, dialogs, charts, tables, etc.). Mostly used by <code>admin/</code>.</td><td>Standard UI component exports using <code>cn()</code></td><td>Active</td></tr>
+            <tr><td><code>scripts/seed.js</code></td><td>Script / Public</td><td>CLI script to seed 4 categories, 9 products (<code>placehold.co</code>), admin user, and <code>Settings('global')</code>.</td><td>Run via Node with <code>MONGODB_URI</code></td><td>Active</td></tr>
+            <tr><td><code>public/compressor.html</code></td><td>Script / Public</td><td>Standalone browser tool for optimizing images before upload.</td><td>Static HTML utility</td><td>Unused/Hidden</td></tr>
+            <tr><td><code>benchmarks/count_skus.js</code> &amp; <code>concurrency/test_concurrency.js</code></td><td>Script / Public</td><td>Static JS inspection scripts checking seed SKU count and order concurrency design.</td><td>Read-only Node scripts</td><td>Active</td></tr>
+            <tr><td><code>benchmarks/*.py</code> (9 files)</td><td>Stray / Asset</td><td>Unrelated Keras/TFLite ML keyword-spotting benchmarks, resume reader, GitHub scraper.</td><td>None</td><td>Unrelated</td></tr>
+            <tr><td><code>stitch_design_assets/*</code> (4 files)</td><td>Stray / Asset</td><td>Unrelated &ldquo;EcoSync / Veridian Flow&rdquo; dashboard HTML mockups &amp; design spec.</td><td>None</td><td>Unrelated</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The 10 Files You Should Read First (Easiest → Most Advanced)</h3>
+      <ol>
+        <li><code>src/app/layout.tsx</code> — Shows the root HTML shell, metadata, and auth session wrapper.</li>
+        <li><code>src/app/(storefront)/page.tsx</code> — Shows how the homepage mixes Server-Side DB reads (<code>Settings</code>) with client sections.</li>
+        <li><code>src/context/CartContext.tsx</code> — Clean example of React Context + <code>localStorage</code> cart state.</li>
+        <li><code>src/components/ProductCard.tsx</code> — Explains weight vs. piece pricing and the missing <code>@/lib/utils</code> functions.</li>
+        <li><code>src/lib/db.ts</code> — Short 35-line MongoDB connection caching pattern for Next.js.</li>
+        <li><code>src/lib/models.ts</code> — Complete picture of all 10 database collections and relationships.</li>
+        <li><code>src/app/api/products/route.ts</code> — Clean example of a public search/filter/sort REST endpoint.</li>
+        <li><code>src/app/api/orders/route.ts</code> — The most important business logic file: server-side price recalculation, rate limits, and atomic IDs.</li>
+        <li><code>src/lib/auth.ts</code> &amp; <code>src/lib/auth-guard.ts</code> — How NextAuth JWTs, <code>authVersion</code> invalidation, and role checks work.</li>
+        <li><code>src/app/admin/page.tsx</code> — Shows how MongoDB aggregations feed the admin charts (and where template mismatches exist).</li>
+      </ol>
+
+      <h3>&ldquo;If You Want to Change X, Start With These Files&rdquo;</h3>
+      <ul>
+        <li><strong>Fix build errors in product/cart/checkout:</strong> Restore <code>cloudinaryUrl</code>, <code>calculatePrice</code>, <code>formatPrice</code>, and <code>buildWhatsAppMessage</code> in <code>src/lib/utils.ts</code>.</li>
+        <li><strong>Change product pricing or add fields:</strong> <code>src/lib/models.ts</code> → <code>src/app/api/admin/products/route.ts</code> → <code>src/app/api/orders/route.ts</code> → <code>ProductCard.tsx</code>.</li>
+        <li><strong>Secure the admin panel:</strong> Add <code>requireAdmin()</code> in <code>src/app/admin/layout.tsx</code>, remove/lock <code>src/app/api/admin/temp-seed/route.ts</code>, fix links in <code>src/components/dashboard/header.tsx</code>, and fix redirects to <code>/admin</code>.</li>
+        <li><strong>Enable Phone OTP login:</strong> Uncomment trigger button in <code>src/app/(storefront)/auth/page.tsx</code> and configure <code>SMS_PROVIDER=msg91</code> in <code>src/lib/auth/sms.ts</code>.</li>
+      </ul>
+
+      <h3>Duplicate / Conflicting Implementations</h3>
+      <ul>
+        <li><strong>Product Seeding:</strong> <code>scripts/seed.js</code> (CLI, uses <code>placehold.co</code>, creates admin + settings) vs. <code>src/app/api/admin/temp-seed/route.ts</code> (unprotected HTTP GET, uses Unsplash URLs, skips admin/settings). Neither should be left open in production; <code>scripts/seed.js</code> is the structured CLI seeder.</li>
+        <li><strong>UI Systems:</strong> Storefront uses custom CSS classes in <code>src/app/globals.css</code> (lines ~500–4112), while <code>src/app/admin/</code> uses Tailwind v4 + shadcn/ui (<code>src/components/ui/*</code>) with &ldquo;Rexora&rdquo; theme tokens at the top of <code>globals.css</code>.</li>
+      </ul>
+    </section>
+
+    <!-- ==================== SECTION 9 ==================== -->
+    <section class="doc-section" id="sec-9">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 9 · Setup &amp; Demo</div>
+          <h2 class="sec-title">Running and Demonstrating the Project</h2>
+        </div>
+        <span class="badge b-issue">Cannot run as-is without root config</span>
+      </div>
+
+      <div class="callout danger">
+        <strong>Current Runnable Blockers (Verified in Workspace):</strong>
+        You <strong>cannot</strong> run <code>npm run dev</code> or <code>npm run build</code> in <code>c:\Users\chech\Downloads\tk2</code> right now without restoring missing files:
+        <ol style="margin-bottom:0;">
+          <li>Root files <code>package.json</code>, <code>tsconfig.json</code>, and <code>next.config.*</code> are missing from <code>tk2/</code>.</li>
+          <li>Some imported packages (<code>bcryptjs</code>, <code>libphonenumber-js</code>, <code>clsx</code>, <code>@tailwindcss/postcss</code>) are missing from <code>node_modules/</code>.</li>
+          <li><code>src/lib/utils.ts</code> is missing 4 exported helpers (<code>cloudinaryUrl</code>, <code>calculatePrice</code>, <code>formatPrice</code>, <code>buildWhatsAppMessage</code>) imported by 5 active files.</li>
+        </ol>
+      </div>
+
+      <h3>Environment Variables Discovered in Source (17 Keys)</h3>
+      <p>No <code>.env*</code> file exists in the repo. Based on <code>process.env.*</code> references across <code>src/</code> and <code>scripts/</code>, create <code>.env.local</code> with safe placeholders:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable Name</th><th>Purpose</th><th>Required?</th><th>Safe Placeholder Example</th></tr></thead>
+          <tbody>
+            <tr><td><code>MONGODB_URI</code></td><td>MongoDB connection string for <code>db.ts</code> &amp; <code>seed.js</code></td><td><strong>Required</strong></td><td><code>mongodb+srv://USER:PASS@cluster.mongodb.net/talheri</code></td></tr>
+            <tr><td><code>NEXTAUTH_SECRET</code></td><td>Signs NextAuth JWT session cookies</td><td><strong>Required</strong></td><td><code>replace-with-32-byte-random-hex</code></td></tr>
+            <tr><td><code>NEXTAUTH_URL</code></td><td>Base URL for NextAuth callbacks, <code>auth-guard.ts</code> fallback, <code>sitemap.ts</code></td><td>Recommended</td><td><code>http://localhost:3000</code></td></tr>
+            <tr><td><code>APP_BASE_URL</code></td><td>Base URL for password reset email links</td><td>Optional (defaults localhost:3000)</td><td><code>http://localhost:3000</code></td></tr>
+            <tr><td><code>ADMIN_EMAILS</code></td><td>Comma-separated emails granted <code>role: 'admin'</code> on Google signup &amp; <code>seed.js</code></td><td>Required for admin</td><td><code>owner@example.com</code></td></tr>
+            <tr><td><code>NEXT_PUBLIC_SHOP_WHATSAPP</code></td><td>WhatsApp phone number used in links &amp; contact form (defaults <code>91XXXXXXXXXX</code>)</td><td>Recommended</td><td><code>919800000000</code></td></tr>
+            <tr><td><code>NEXT_PUBLIC_SHOP_PHONE</code></td><td>Phone link on <code>/offline</code> page</td><td>Optional</td><td><code>919800000000</code></td></tr>
+            <tr><td><code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code></td><td>Google OAuth login (provider omitted if unset)</td><td>Optional</td><td><code>your-google-client-id</code></td></tr>
+            <tr><td><code>EMAIL_PROVIDER</code> / <code>RESEND_API_KEY</code> / <code>EMAIL_FROM</code></td><td><code>console</code> (default, logs link) or <code>resend</code></td><td>Optional</td><td><code>EMAIL_PROVIDER=console</code></td></tr>
+            <tr><td><code>SMS_PROVIDER</code> / <code>MSG91_AUTH_KEY</code> / <code>MSG91_TEMPLATE_ID</code></td><td><code>console</code> (default, accepts any 6 digits) or <code>msg91</code></td><td>Optional</td><td><code>SMS_PROVIDER=console</code></td></tr>
+            <tr><td><code>NEXT_PUBLIC_TURNSTILE_SITE_KEY</code> / <code>TURNSTILE_SECRET_KEY</code></td><td>Cloudflare Turnstile bot protection (skipped if secret unset)</td><td>Optional</td><td><code>leave empty in dev</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Expected Recovery &amp; Startup Commands (Once Root Configs Are Restored)</h3>
+      <pre><code># 1. Restore package.json (Next 15, React 18, mongoose, next-auth, zod, bcryptjs, libphonenumber-js, clsx, tailwind-merge, lucide-react, recharts, resend, mongo-sanitize) + tsconfig.json + next.config.ts
+# 2. Install dependencies &amp; restore missing helpers in src/lib/utils.ts
+npm install
+
+# 3. Seed MongoDB (requires MONGODB_URI &amp; ADMIN_EMAILS in .env.local)
+node scripts/seed.js
+
+# 4. Start dev server (expected local URL: http://localhost:3000)
+npm run dev</code></pre>
+
+      <p><strong>Seeded Admin Credentials Note:</strong> <code>scripts/seed.js</code> creates an admin user for the first email in <code>ADMIN_EMAILS</code> with default password <code>TalheriAdmin@2026</code> (and explicitly warns: &ldquo;CHANGE THIS IMMEDIATELY!&rdquo;). No customer seed data exists.</p>
+
+      <h3>What Can vs. Cannot Be Demonstrated Without External Credentials</h3>
+      <ul>
+        <li><strong>Works Locally with Only MongoDB:</strong> Storefront browsing, cart drawer, Email/Password signup &amp; login, console-logged password reset links, saved addresses (with public India Post API), order placement (<code>POST /api/orders</code>), customer order history, Explore feed, and Admin analytics (<code>http://localhost:3000/admin</code>).</li>
+        <li><strong>Requires External Credentials / Config:</strong> Google OAuth sign-in (<code>GOOGLE_CLIENT_*</code>), real reset emails (<code>RESEND_API_KEY</code>), real SMS OTP (<code>MSG91_*</code> + uncommenting UI trigger), Cloudflare Turnstile widget, and real WhatsApp delivery (<code>NEXT_PUBLIC_SHOP_WHATSAPP</code>).</li>
+      </ul>
+    </section>
+
+    <!-- ==================== SECTION 10 ==================== -->
+    <section class="doc-section" id="sec-10">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 10 · Audit &amp; Technical Debt</div>
+          <h2 class="sec-title">Quality, Security, Testing, and Technical Debt</h2>
+        </div>
+        <span class="badge b-issue">Evidence-based findings</span>
+      </div>
+
+      <h3>Testing Status (What Actually Ran)</h3>
+      <div class="callout ok">
+        <strong>Safe Static Checks Actually Executed During This Audit:</strong>
+        <ul>
+          <li><code>node benchmarks/count_skus.js</code> — <strong>Passed</strong> (read-only regex check over <code>scripts/seed.js</code>): reported <code>Total product SKUs: 9</code>.</li>
+          <li><code>node benchmarks/concurrency/test_concurrency.js</code> — <strong>Passed</strong> (read-only file inspection): confirmed <code>Product.isInStock</code> is boolean, no stock decrement write path exists, and <code>Counter.findOneAndUpdate</code> provides atomic sequential <code>orderId</code>s.</li>
+        </ul>
+        <strong>Automated Unit / Integration / E2E Tests:</strong> <span class="badge b-notfound">NOT FOUND</span> Zero Jest, Vitest, or Playwright tests exist. All auth, checkout, API, and admin flows are currently untested automatically.
+      </div>
+
+      <h3>Current Implementation Bugs &amp; Security Findings</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Severity</th><th>Finding &amp; File Evidence</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="badge b-issue">CRITICAL</span></td>
+              <td><strong>Missing Root Configs &amp; Broken <code>utils.ts</code>:</strong> <code>package.json</code>, <code>tsconfig.json</code>, <code>next.config.*</code> are absent; <code>src/lib/utils.ts</code> lacks 4 exports used by 5 storefront files.</td>
+              <td>Verified in FS</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-issue">CRITICAL</span></td>
+              <td><strong>Unauthenticated Admin Pages:</strong> <code>src/app/admin/layout.tsx</code> and all 6 admin pages have no <code>requireAdmin()</code> or session check, and no <code>middleware.ts</code> exists—exposing live MongoDB orders, customer emails, and revenue.</td>
+              <td>Verified in code</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-issue">CRITICAL</span></td>
+              <td><strong>Unauthenticated Seed Route:</strong> <code>GET /api/admin/temp-seed</code> (<code>src/app/api/admin/temp-seed/route.ts</code>) lacks <code>requireAdmin()</code> and overwrites seeded products with Unsplash URLs.</td>
+              <td>Verified in code</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-issue">HIGH</span></td>
+              <td><strong>Broken Admin Redirects &amp; Nav Links:</strong> <code>(storefront)/layout.tsx</code>, <code>auth/page.tsx</code>, and <code>Navbar.tsx</code> link/redirect to <code>/admin/dashboard</code> (404); <code>components/dashboard/header.tsx</code> links to <code>/sales</code>, <code>/orders</code>, <code>/customers</code>, <code>/reports</code>, <code>/profile</code> without <code>/admin</code> prefix (404).</td>
+              <td>Verified in code</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-issue">HIGH</span></td>
+              <td><strong>Wrong Mongoose Field Names in Admin Aggregations:</strong> <code>admin/page.tsx</code> groups by <code>$shippingAddress.state</code> (schema uses <code>address.state</code>) and reads <code>p.images?.[0]</code> (schema uses <code>imageUrl</code>); <code>admin/sales/page.tsx</code> also reads <code>p.images?.[0]</code>.</td>
+              <td>Verified in code</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-issue">HIGH</span></td>
+              <td><strong>Null-Pointer Risk in Customers Page:</strong> <code>admin/customers/page.tsx</code> groups orders by <code>$customerEmail</code> (missing phone-only users) and <code>customers-client.tsx</code> calls <code>customer.name.toLowerCase()</code> without checking if <code>name</code> is undefined.</td>
+              <td><span class="badge b-issue">SUSPECTED ISSUE</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge b-partial">MEDIUM</span></td>
+              <td><strong>Rate-Limit TTL Window Bug:</strong> <code>src/lib/auth/rate-limit.ts</code> upserts on <code>{ key, action }</code> without filtering <code>expiresAt: { $gt: now }</code>; until MongoDB's 60s TTL reaper deletes expired docs, users remain blocked. Also trusts raw <code>x-forwarded-for</code> header.</td>
+              <td><span class="badge b-issue">SUSPECTED ISSUE</span></td>
+            </tr>
+            <tr>
+              <td><span class="badge b-partial">MEDIUM</span></td>
+              <td><strong>Hardcoded Local Windows Path in SSR:</strong> <code>src/app/(storefront)/contact/page.tsx</code> runs <code>fs.copyFileSync('C:\\Users\\chech\\.gemini\\...')</code> on render; dead code in production.</td>
+              <td>Verified in code</td>
+            </tr>
+            <tr>
+              <td><span class="badge b-partial">MEDIUM</span></td>
+              <td><strong>Template Residue &amp; Unwired Admin UI:</strong> <code>admin/profile/page.tsx</code> is static &ldquo;Oripio Sajib / Rexora Inc.&rdquo;; <code>Footer.tsx</code> links to missing <code>/how-to-order</code>; <code>orders-client.tsx</code> has no button to call <code>PATCH /api/orders/[id]/status</code>; <code>admin/orders/page.tsx</code> sets both <code>shipped</code> and <code>completed</code> to <code>fulfilled</code> count.</td>
+              <td>Verified in code</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Prioritized Improvement Roadmap (Recommended — Not Implemented)</h3>
+      <ol>
+        <li><strong>Critical:</strong> Restore <code>package.json</code>/<code>tsconfig.json</code>/<code>next.config.ts</code> and missing <code>src/lib/utils.ts</code> exports; add <code>requireAdmin()</code> to <code>src/app/admin/layout.tsx</code>; delete or guard <code>/api/admin/temp-seed</code>.</li>
+        <li><strong>High:</strong> Fix <code>/admin/dashboard</code> → <code>/admin</code> redirects and <code>header.tsx</code> <code>/admin/*</code> links; fix <code>$address.state</code> &amp; <code>imageUrl</code> in admin SSR queries; add null checks in <code>customers-client.tsx</code>; wire <code>PATCH /api/orders/[id]/status</code> UI.</li>
+        <li><strong>Medium:</strong> Fix <code>rate-limit.ts</code> expiry check; remove local <code>fs.copyFileSync</code> in <code>contact/page.tsx</code>; fix broken <code>/how-to-order</code> footer link; wire admin UI for <code>/api/admin/products</code>, <code>/api/admin/settings</code>, and <code>/api/explore</code>; remove stray <code>benchmarks/*.py</code> and <code>stitch_design_assets/</code>.</li>
+        <li><strong>Optional:</strong> Add Vitest + Playwright smoke tests for <code>POST /api/orders</code> and auth flows; add real numeric stock tracking or online payment webhooks if business scales.</li>
+      </ol>
+    </section>
+
+    <!-- ==================== SECTION 11 ==================== -->
+    <section class="doc-section" id="sec-11">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 11 · Interview Coaching</div>
+          <h2 class="sec-title">Interview Preparation Mode</h2>
+        </div>
+        <div class="no-print">
+          <button class="btn" id="btnPrintCheat">Print 1-Page Cheat Sheet</button>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <strong>Golden Rule for Your Interview:</strong> Never invent features (like AI, bookings, or Razorpay) that aren't in the code. Speak proudly about what <em>is</em> built (server-side price recalculation, atomic daily order IDs, NextAuth JWT versioning, MongoDB TTL rate limiting), and frame unfinished admin UIs or bugs honestly as known technical debt with concrete fixes.
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h4>30-Second Pitch</h4>
+          <p>&ldquo;Talheri Kissan is a full-stack Next.js 15 and MongoDB e-commerce platform built for a small-batch organic food farm. Customers browse weight- and piece-priced products, manage saved addresses with India Post pincode auto-fill, and place server-verified orders that hand off cleanly to WhatsApp for COD or UPI confirmation—paired with a MongoDB-aggregated admin analytics dashboard.&rdquo;</p>
+        </div>
+        <div class="card">
+          <h4>2-Minute Explanation</h4>
+          <p>&ldquo;I structured it with Next.js App Router: React Server Components handle SEO-friendly storefront pages and admin aggregations, while REST-style Route Handlers manage auth, products, addresses, and orders. Authentication uses NextAuth v4 JWT sessions with Email/Password, Google OAuth, and an extensible Phone OTP backend, backed by bcrypt password hashing, SHA-256 reset tokens, Cloudflare Turnstile, and MongoDB TTL rate limiting. For checkout integrity, the client only sends product IDs and quantities—<code>POST /api/orders</code> re-fetches prices from MongoDB, checks stock and minimum quantities, enforces a 5-orders-per-hour limit, generates an atomic sequential ID like <code>ORD-YYYYMMDD-0001</code> via a Counter collection, and then opens a pre-filled WhatsApp message for manual payment coordination.&rdquo;</p>
+        </div>
+        <div class="card">
+          <h4>5-Minute Architecture Script</h4>
+          <p>Walk through in order: (1) <strong>Problem</strong>: replacing messy WhatsApp-only ordering with structured catalog + order IDs; (2) <strong>HLD</strong>: Next.js SSR + API Routes + cached Mongoose pool + MongoDB 10 models + external auth/email/pincode/WhatsApp; (3) <strong>LLD highlight</strong>: <code>POST /api/orders</code> security &amp; atomic <code>Counter</code>; (4) <strong>Auth highlight</strong>: <code>authVersion</code> token revocation + 8h admin timeout; (5) <strong>Honest limitations &amp; next steps</strong>: wiring the existing admin CRUD APIs to UI, locking down <code>/admin</code> layout SSR auth, and restoring missing root/utils files.</p>
+        </div>
+      </div>
+
+      <h3>Spoken Walkthroughs</h3>
+      <details open>
+        <summary>Spoken Walkthrough 1: Complete Order / Checkout Flow</summary>
+        <p>&ldquo;When a user clicks Add to Cart, <code>CartContext</code> stores the item in React state and <code>localStorage</code>. At <code>/checkout</code>, we require login via <code>useSession</code>. Step 1 loads saved addresses from <code>/api/users/me/addresses</code> or auto-fills city and state from India Post's pincode API. Step 2 shows the legal terms checkbox and disclaimer. When they click Place Order, <code>POST /api/orders</code> validates the body with Zod, re-fetches products from MongoDB to compute subtotals server-side, checks <code>isInStock</code>, <code>minOrderQty</code>, and the 5-orders/hour cap, increments the daily <code>Counter</code> atomically, saves the <code>Order</code> as <code>placed</code>, and redirects to <code>/order-confirmed</code> while opening WhatsApp with the order summary.&rdquo;</p>
+      </details>
+      <details>
+        <summary>Spoken Walkthrough 2: Honest Answer on Booking / Consultation / AI</summary>
+        <p>&ldquo;This codebase does not implement booking slots, consultations, or runtime AI features—it's a direct-to-consumer farm food storefront with WhatsApp-assisted manual fulfillment. If we needed to add an AI assistant later, I would add a server-side API route that grounds answers on our MongoDB <code>Product</code> and <code>Settings</code> documents rather than letting the LLM invent prices or availability.&rdquo;</p>
+      </details>
+
+      <h3>26 Project-Specific Interview Questions &amp; Honest Model Answers</h3>
+      <div class="filter-bar">
+        <input id="qaSearch" type="search" placeholder="Filter interview questions..." aria-label="Filter interview questions">
+      </div>
+      <div id="qaList">
+        <details><summary>1. Why did you choose Next.js App Router + MongoDB for Talheri Kissan?</summary><p><strong>Implemented:</strong> Next.js App Router gives SSR for SEO pages (<code>HomePage</code>, <code>ProductDetailPage</code> with JSON-LD, <code>sitemap.ts</code>) alongside co-located API Route Handlers, while Mongoose schemas map cleanly to nested order items and embedded <code>savedAddresses</code>.</p></details>
+        <details><summary>2. How do you prevent customers from tampering with prices in the cart?</summary><p><strong>Implemented:</strong> <code>CartContext</code> stores prices only for display. <code>POST /api/orders</code> accepts only <code>productId</code> and <code>quantity</code>, re-fetches active products from MongoDB, checks <code>minOrderQty</code>, and recalculates every <code>subtotal</code> and <code>estimatedTotal</code> on the server.</p></details>
+        <details><summary>3. How do you generate unique order IDs without race conditions?</summary><p><strong>Implemented:</strong> <code>generateOrderId()</code> in <code>src/lib/server-utils.ts</code> uses MongoDB's atomic <code>Counter.findOneAndUpdate({ _id: 'order_counter_YYYYMMDD' }, { $inc: { seq: 1 } }, { new: true, upsert: true })</code> to produce <code>ORD-YYYYMMDD-0001</code>.</p></details>
+        <details><summary>4. How do you handle double-booking or inventory overselling?</summary><p><strong>Honest answer:</strong> This is an e-commerce app, not a booking app, and <code>Product</code> uses a boolean <code>isInStock</code> flag rather than numeric stock counts (verified in <code>models.ts</code> and <code>benchmarks/concurrency/test_concurrency.js</code>). To support finite batch inventory, I would add a numeric <code>stockQty</code> field and perform conditional atomic <code>$inc: { stockQty: -qty }</code> inside a MongoDB transaction.</p></details>
+        <details><summary>5. Why does <code>OrderSchema</code> store <code>priceAtOrder</code> and <code>unitSizeAtOrder</code>?</summary><p><strong>Implemented:</strong> Snapshotting price and unit size on each <code>OrderItem</code> ensures historical orders remain accurate even after an admin updates a product's price (which also appends to <code>Product.priceHistory</code>).</p></details>
+        <details><summary>6. How does authentication work, and why use JWT instead of database sessions?</summary><p><strong>Implemented:</strong> NextAuth v4 uses <code>strategy: 'jwt'</code> in <code>src/lib/auth.ts</code> for stateless cookie validation across Email/Password, Google OAuth, and Phone OTP providers.</p></details>
+        <details><summary>7. If JWTs are stateless, how do you revoke sessions on password reset or account disable?</summary><p><strong>Implemented:</strong> <code>User</code> has an <code>authVersion</code> counter and <code>status</code> field. <code>consumePasswordReset()</code> increments <code>authVersion</code>, and the NextAuth <code>session</code> callback queries MongoDB to invalidate the session if <code>dbUser.status !== 'active'</code> or <code>dbUser.authVersion !== token.authVersion</code>.</p></details>
+        <details><summary>8. How do admin sessions differ from customer sessions?</summary><p><strong>Implemented:</strong> Customer JWTs last 30 days (<code>maxAge</code>), while the <code>session</code> callback expires admin sessions after 8 hours by checking <code>Date.now() - token.authTime &gt; 8 * 60 * 60 * 1000</code>.</p></details>
+        <details><summary>9. Why does <code>requireAuth()</code> in <code>auth-guard.ts</code> have a fallback <code>fetch('/api/auth/session')</code>?</summary><p><strong>Implemented:</strong> The author added a defensive fallback forwarding request cookies to <code>/api/auth/session</code> when <code>getServerSession(authOptions)</code> returns null in Next.js 15 App Router. I would upgrade to NextAuth v5 (Auth.js) or verify <code>NEXTAUTH_URL</code> in production to avoid extra loopback HTTP calls.</p></details>
+        <details><summary>10. How do you protect against brute-force signups and OTP spam?</summary><p><strong>Implemented:</strong> Auth endpoints use Cloudflare Turnstile (<code>verifyTurnstile</code>) and MongoDB-backed sliding/fixed window counters in <code>checkRateLimit()</code> (e.g., 5 registrations/hr/IP, 5 OTPs/10m/IP, 3 OTPs/15m/phone, 3 forgot-password/30m/IP).</p></details>
+        <details><summary>11. What bug exists in your current rate limiter and how would you fix it?</summary><p><strong>Honest answer:</strong> <code>src/lib/auth/rate-limit.ts</code> filters only by <code>{ key, action }</code>, relying on MongoDB's background TTL reaper (~60s delay). Until deletion, expired docs keep blocking users. I would filter by <code>expiresAt: { $gt: new Date() }</code> or move rate limiting to Redis/Upstash.</p></details>
+        <details><summary>12. How do you prevent email enumeration on Forgot Password?</summary><p><strong>Implemented:</strong> <code>POST /api/auth/forgot-password</code> always returns HTTP 200 with <code>&ldquo;If an account exists, we've sent reset instructions.&rdquo;</code> whether or not the email exists.</p></details>
+        <details><summary>13. How are password reset tokens stored securely?</summary><p><strong>Implemented:</strong> <code>src/lib/auth/tokens.ts</code> generates 32 random bytes, returns the raw hex token in the email link, and stores only its SHA-256 hash in <code>PasswordResetToken</code> with a 20-minute TTL index and single-use <code>usedAt</code> timestamp.</p></details>
+        <details><summary>14. What happens if someone sends malicious MongoDB operators like <code>$gt</code> in query params?</summary><p><strong>Implemented:</strong> Public search, order ID, and admin update routes pass inputs through <code>mongo-sanitize</code>, escape regex characters in <code>/api/products</code>, and validate strict schemas with Zod.</p></details>
+        <details><summary>15. How is the Mongoose connection managed in a serverless environment like Next.js?</summary><p><strong>Implemented:</strong> <code>src/lib/db.ts</code> checks <code>mongoose.connection.readyState</code> (1 = connected, 2 = connecting) and caches the connection promise on <code>global._mongoosePromise</code> with <code>bufferCommands: false</code> and a 5s <code>serverSelectionTimeoutMS</code>.</p></details>
+        <details><summary>16. Why does checkout hand off to WhatsApp instead of Stripe/Razorpay?</summary><p><strong>Implemented:</strong> It fits the small-batch farm business model—zero payment gateway fees and manual confirmation for variable shipping/fresh batches. The order is still durably saved in MongoDB first so it isn't lost if the user closes WhatsApp.</p></details>
+        <details><summary>17. What security gaps currently exist in the admin panel?</summary><p><strong>Honest answer:</strong> While <code>/api/admin/*</code> routes enforce <code>requireAdmin()</code>, the SSR pages in <code>src/app/admin/</code> and <code>GET /api/admin/temp-seed</code> do not check authentication yet, and no <code>middleware.ts</code> exists. My first fix is adding <code>requireAdmin()</code> in <code>src/app/admin/layout.tsx</code> and removing <code>temp-seed</code>.</p></details>
+        <details><summary>18. What is the broken <code>src/lib/utils.ts</code> issue you found?</summary><p><strong>Honest answer:</strong> Five active storefront files import <code>cloudinaryUrl</code>, <code>calculatePrice</code>, <code>formatPrice</code>, and <code>buildWhatsAppMessage</code> from <code>@/lib/utils</code>, but <code>src/lib/utils.ts</code> currently only has shadcn's <code>cn()</code> helper. Restoring those 4 pure functions is required before <code>next build</code> will pass.</p></details>
+        <details><summary>19. Why are there broken links in the admin header and storefront redirect?</summary><p><strong>Honest answer:</strong> An earlier template migration placed admin pages under <code>src/app/admin/</code> while leaving header links as <code>/sales</code>, <code>/orders</code>, etc., and storefront redirects pointing to <code>/admin/dashboard</code> instead of <code>/admin</code>.</p></details>
+        <details><summary>20. How does <code>ProductDetailPage</code> support SEO?</summary><p><strong>Implemented:</strong> It uses dynamic <code>generateMetadata</code>, server-side product fetching, <code>notFound()</code> for missing slugs, <code>sitemap.ts</code>, and injects Schema.org <code>Product</code> + <code>UnitPriceSpecification</code> JSON-LD.</p></details>
+        <details><summary>21. How do you handle weight-based vs. piece-based pricing?</summary><p><strong>Implemented:</strong> <code>Product</code> stores <code>unitType</code> (<code>'weight' | 'piece'</code>), <code>pricePerUnit</code>, <code>unitSize</code> (e.g., 100g or 1pc), <code>minOrderQty</code>, and <code>orderStep</code>. Server calculation computes <code>(pricePerUnit / unitSize) * quantity</code> rounded to 2 decimals.</p></details>
+        <details><summary>22. What happens if Google OAuth or Turnstile keys are not configured?</summary><p><strong>Implemented:</strong> Both degrade gracefully for local dev: <code>auth.ts</code> omits <code>GoogleProvider</code> unless both client ID &amp; secret are set, and <code>verifyTurnstile()</code> returns <code>true</code> when <code>TURNSTILE_SECRET_KEY</code> is unset (which must be enforced in production).</p></details>
+        <details><summary>23. How would you handle time zones for daily order IDs and reports?</summary><p><strong>Current vs. Improved:</strong> Currently <code>generateOrderId()</code> uses UTC (<code>new Date().toISOString().slice(0,10)</code>) and MongoDB <code>$month</code> aggregations default to UTC. Since customers are in India, I would pass <code>timezone: 'Asia/Kolkata'</code> to MongoDB <code>$month</code> and use IST date formatting for <code>ORD-</code> prefixes.</p></details>
+        <details><summary>24. What happens if an admin updates an order status?</summary><p><strong>Implemented (API only):</strong> <code>PATCH /api/orders/[id]/status</code> validates the enum, appends to <code>order.statusHistory</code> with <code>changedBy</code>, and writes an <code>AuditLog</code> entry—though the admin orders table UI isn't wired to call it yet.</p></details>
+        <details><summary>25. How would you scale this app if traffic grew 100x?</summary><p><strong>Proposed improvements:</strong> Add Redis caching for <code>GET /api/products</code> and <code>Settings</code>, move rate limiting to Redis, add cursor pagination for admin tables (currently capped at 100 docs), index <code>Order.customerEmail</code>/<code>createdAt</code>, and offload image optimization to Cloudinary/CDN.</p></details>
+        <details><summary>26. What testing strategy would you add first?</summary><p><strong>Honest answer:</strong> Currently there are zero automated tests—only two static inspection scripts in <code>benchmarks/</code>. I would start with API integration tests for <code>POST /api/orders</code> (price tampering, <code>minOrderQty</code>, 5/hr rate limit, auth) and Playwright E2E tests for Browse → Cart → Checkout.</p></details>
+      </div>
+
+      <div class="card cheat-sheet-box" style="margin-top:18px; border:2px solid var(--accent);">
+        <h3>One-Page Interview Cheat Sheet (Print-Ready)</h3>
+        <div class="grid-2">
+          <div>
+            <p><strong>Project:</strong> Talheri Kissan (<code>tk2</code>) — D2C organic jaggery, sweets &amp; flours e-commerce + admin analytics.</p>
+            <p><strong>Stack:</strong> Next.js 15.5.23 App Router, React 18.3.1, TypeScript, Mongoose 8.24 / MongoDB, NextAuth v4 (JWT), Zod, Tailwind v4 + shadcn/ui, Recharts.</p>
+            <p><strong>Core Flows:</strong> Catalog/Search (<code>/api/products</code>) → Local Cart (<code>CartContext</code>) → Auth (<code>/api/auth/*</code>) → Checkout (<code>POST /api/orders</code> server-priced + atomic <code>Counter</code>) → WhatsApp <code>wa.me</code> handoff.</p>
+          </div>
+          <div>
+            <p><strong>AI &amp; Booking Status:</strong> <strong>None</strong> in <code>src/</code> (prompt mismatch; stray ML scripts in <code>benchmarks/*.py</code> &amp; EcoSync mockups in <code>stitch_design_assets/</code> are unrelated).</p>
+            <p><strong>Key Files:</strong> <code>src/lib/models.ts</code>, <code>src/lib/auth.ts</code>, <code>src/app/api/orders/route.ts</code>, <code>src/app/(storefront)/checkout/page.tsx</code>, <code>src/app/admin/page.tsx</code>.</p>
+            <p><strong>Honest Gaps &amp; Fixes:</strong> Missing root <code>package.json</code>/<code>tsconfig</code>; restore 4 helpers in <code>utils.ts</code>; add <code>requireAdmin()</code> to <code>admin/layout.tsx</code>; lock <code>temp-seed</code>; fix <code>/admin/dashboard</code> &amp; header links.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 12 ==================== -->
+    <section class="doc-section" id="sec-12">
+      <div class="sec-header">
+        <div>
+          <div class="sec-eyebrow">Section 12 · Reference &amp; Mastery</div>
+          <h2 class="sec-title">Glossary, Learning Path &amp; Known Unknowns</h2>
+        </div>
+        <span class="badge b-verified">Final checklist</span>
+      </div>
+
+      <h3>Alphabetical Glossary (With <code>tk2</code> Examples)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Term</th><th>Simple Meaning &amp; Concrete Example in This Repo</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Aggregation Pipeline</strong></td><td>MongoDB multi-stage query (match, unwind, lookup, group) used in <code>src/app/admin/reports/page.tsx</code> to sum revenue by category.</td></tr>
+            <tr><td><strong>App Router</strong></td><td>Next.js folder-based routing under <code>src/app/</code> where <code>page.tsx</code> defines UI and <code>route.ts</code> defines API endpoints.</td></tr>
+            <tr><td><strong>Atomic Counter</strong></td><td>Single indivisible DB increment (<code>Counter.findOneAndUpdate(..., {$inc:{seq:1}})</code>) preventing duplicate <code>ORD-</code> numbers.</td></tr>
+            <tr><td><strong>AuditLog</strong></td><td>Append-only collection recording admin product, settings, and order status changes with <code>adminId</code> and diff.</td></tr>
+            <tr><td><strong>bcrypt</strong></td><td>Slow, salted password hashing algorithm (12 rounds in <code>src/lib/auth/password.ts</code>) so plain passwords are never stored.</td></tr>
+            <tr><td><strong>E.164 Phone Format</strong></td><td>Standard international phone format (e.g., <code>+919876543210</code>) produced by <code>normalizePhone()</code>.</td></tr>
+            <tr><td><strong>JWT (JSON Web Token)</strong></td><td>Signed cookie storing user <code>id</code>, <code>role</code>, and <code>authVersion</code> for NextAuth sessions without a session DB lookup for cookie parsing.</td></tr>
+            <tr><td><strong>ODM (Mongoose)</strong></td><td>Object Document Mapper translating TypeScript objects to MongoDB documents in <code>src/lib/models.ts</code>.</td></tr>
+            <tr><td><strong>Soft Delete</strong></td><td>Marking <code>isDeleted: true</code> instead of removing documents (<code>DELETE /api/admin/products/[id]</code>) so old orders keep references.</td></tr>
+            <tr><td><strong>TTL Index</strong></td><td>MongoDB index with <code>expireAfterSeconds: 0</code> that auto-deletes expired <code>PasswordResetToken</code> and <code>RateLimit</code> records.</td></tr>
+            <tr><td><strong>Turnstile</strong></td><td>Cloudflare CAPTCHA widget verified server-side in <code>src/lib/auth/turnstile.ts</code> during signup, OTP send, and password reset.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Beginner Learning Path</h3>
+      <ol>
+        <li><strong>First (UI &amp; State):</strong> Read <code>src/context/CartContext.tsx</code>, <code>src/components/ProductCard.tsx</code>, and <code>src/app/(storefront)/page.tsx</code>.</li>
+        <li><strong>Second (Data &amp; APIs):</strong> Read <code>src/lib/db.ts</code>, <code>src/lib/models.ts</code>, <code>src/app/api/products/route.ts</code>, and <code>src/app/api/orders/route.ts</code>.</li>
+        <li><strong>Third (Auth &amp; Security):</strong> Read <code>src/lib/auth.ts</code>, <code>src/lib/auth-guard.ts</code>, and <code>src/lib/auth/*.ts</code>.</li>
+        <li><strong>Fourth (Admin &amp; Debt):</strong> Read <code>src/app/admin/page.tsx</code> and review Section 10 to see what needs fixing before deployment.</li>
+      </ol>
+
+      <h3>&ldquo;Can I Explain the Project?&rdquo; Checklist</h3>
+      <div id="checklistBox">
+        <label style="display:block;margin-bottom:6px;"><input type="checkbox"> Can I explain in one sentence what Talheri Kissan does (without falsely claiming AI or bookings)?</label>
+        <label style="display:block;margin-bottom:6px;"><input type="checkbox"> Can I trace how <code>POST /api/orders</code> stops a user from faking prices in the browser?</label>
+        <label style="display:block;margin-bottom:6px;"><input type="checkbox"> Can I explain how <code>Counter</code> generates sequential <code>ORD-YYYYMMDD-NNNN</code> IDs?</label>
+        <label style="display:block;margin-bottom:6px;"><input type="checkbox"> Can I explain how <code>authVersion</code> invalidates old JWTs after a password reset?</label>
+        <label style="display:block;margin-bottom:6px;"><input type="checkbox"> Can I name the top 4 real gaps to fix before production (missing root configs/<code>utils.ts</code> exports, unprotected <code>/admin</code> pages, unauthenticated <code>temp-seed</code>, broken <code>/admin/dashboard</code> links)?</label>
+      </div>
+
+      <h3>Known Unknowns (Requires Manual Confirmation)</h3>
+      <ul>
+        <li><strong>Why root files are missing:</strong> Why <code>package.json</code>, <code>tsconfig.json</code>, <code>next.config.*</code>, <code>middleware.ts</code>, and <code>.env.local</code> are absent from <code>tk2/</code>, and whether an earlier copy exists elsewhere.</li>
+        <li><strong>Prompt context mismatch:</strong> Why the task prompt referenced a &ldquo;booking and consultation application with AI features&rdquo; when this repository is Talheri Kissan e-commerce.</li>
+        <li><strong>Stray directories:</strong> Whether <code>benchmarks/*.py</code> and <code>stitch_design_assets/</code> were copied in accidentally and can be archived/removed.</li>
+        <li><strong>Live deployment &amp; DB state:</strong> Whether a live MongoDB Atlas database, Vercel project (<code>talheri-kissan.vercel.app</code>), Cloudinary account, or WhatsApp Business number is currently active.</li>
+        <li><strong>Intended admin workflow:</strong> Whether <code>src/app/admin/</code> is meant to receive CRUD UIs for the already-built <code>/api/admin/products/*</code> and <code>/api/orders/[id]/status</code> endpoints.</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+
+  // Theme Toggle
+  const btnTheme = document.getElementById('btnTheme');
+  btnTheme.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    btnTheme.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+  });
+
+  // Beginner / Technical / All Mode Toggle
+  const modeBtns = document.querySelectorAll('[data-mode-btn]');
+  modeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.getAttribute('data-mode-btn');
+      root.setAttribute('data-mode', m);
+      modeBtns.forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  // Mobile Menu
+  const btnMenu = document.getElementById('btnMenu');
+  const sidebar = document.getElementById('sidebar');
+  btnMenu.addEventListener('click', () => sidebar.classList.toggle('open'));
+  document.querySelectorAll('.toc-list a').forEach(a => {
+    a.addEventListener('click', () => sidebar.classList.remove('open'));
+  });
+
+  // Interview Mode
+  const btnInterview = document.getElementById('btnInterviewMode');
+  btnInterview.addEventListener('click', () => {
+    const active = body.classList.toggle('interview-focus');
+    btnInterview.classList.toggle('active', active);
+    btnInterview.setAttribute('aria-pressed', String(active));
+    if (active) {
+      document.getElementById('sec-11').scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  // Print Cheat Sheet
+  const btnPrintCheat = document.getElementById('btnPrintCheat');
+  btnPrintCheat.addEventListener('click', () => {
+    body.classList.add('print-cheat');
+    window.print();
+    setTimeout(() => body.classList.remove('print-cheat'), 500);
+  });
+
+  // Collapse / Expand All <details>
+  const btnToggleAll = document.getElementById('btnToggleAll');
+  let collapsed = false;
+  btnToggleAll.addEventListener('click', () => {
+    collapsed = !collapsed;
+    document.querySelectorAll('details').forEach(d => { d.open = !collapsed; });
+    btnToggleAll.textContent = collapsed ? 'Expand All' : 'Collapse All';
+  });
+
+  // Active Section Highlighting in TOC
+  const sections = Array.from(document.querySelectorAll('section.doc-section'));
+  const tocLinks = Array.from(document.querySelectorAll('.toc-list a'));
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          tocLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => obs.observe(s));
+  }
+
+  // Global Search
+  const searchInput = document.getElementById('globalSearch');
+  const searchResults = document.getElementById('searchResults');
+  const indexItems = [];
+  sections.forEach(sec => {
+    const title = sec.querySelector('.sec-title')?.textContent || sec.id;
+    indexItems.push({ id: sec.id, title, text: sec.textContent.toLowerCase(), kind: 'Section' });
+    sec.querySelectorAll('h3, summary').forEach((el, idx) => {
+      if (!el.id) el.id = sec.id + '-sub-' + idx;
+      indexItems.push({ id: el.id, title: el.textContent.trim(), text: (el.textContent + ' ' + (el.parentElement?.textContent || '')).toLowerCase(), kind: title });
+    });
+  });
+
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (q.length < 2) { searchResults.classList.remove('open'); searchResults.innerHTML = ''; return; }
+    const hits = indexItems.filter(it => it.text.includes(q)).slice(0, 10);
+    if (!hits.length) {
+      searchResults.innerHTML = '<div style="padding:10px 12px;font-size:13px;color:var(--text-muted)">No matches found</div>';
+    } else {
+      searchResults.innerHTML = hits.map(h =>
+        '<a href="#' + h.id + '"><strong>' + escapeHtml(h.title.slice(0, 85)) + '</strong><small>' + escapeHtml(h.kind) + '</small></a>'
+      ).join('');
+    }
+    searchResults.classList.add('open');
+  });
+  searchResults.addEventListener('click', () => { searchResults.classList.remove('open'); });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
+  });
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // Table Filters: API Table, AI Table, File Guide, Q&A List
+  function bindTableFilter(inputId, selectId, tableId, colIdx) {
+    const inp = document.getElementById(inputId);
+    const sel = selectId ? document.getElementById(selectId) : null;
+    const rows = Array.from(document.querySelectorAll('#' + tableId + ' tbody tr'));
+    function apply() {
+      const q = (inp?.value || '').toLowerCase();
+      const s = sel ? sel.value : 'all';
+      rows.forEach(r => {
+        const txt = r.textContent.toLowerCase();
+        const colTxt = colIdx !== undefined ? r.cells[colIdx].textContent : '';
+        const okQ = !q || txt.includes(q);
+        const okS = s === 'all' || colTxt.includes(s);
+        r.style.display = (okQ && okS) ? '' : 'none';
+      });
+    }
+    inp?.addEventListener('input', apply);
+    sel?.addEventListener('change', apply);
+  }
+  bindTableFilter('apiSearch', 'apiAuthFilter', 'apiTable', 1);
+  bindTableFilter('aiSearch', 'aiStatusFilter', 'aiTable', 3);
+
+  // Dual select filter for File Table
+  const fileSearch = document.getElementById('fileSearch');
+  const fileCat = document.getElementById('fileCatFilter');
+  const fileStat = document.getElementById('fileStatusFilter');
+  const fileRows = Array.from(document.querySelectorAll('#fileTable tbody tr'));
+  function filterFiles() {
+    const q = fileSearch.value.toLowerCase();
+    const c = fileCat.value;
+    const st = fileStat.value;
+    fileRows.forEach(r => {
+      const okQ = !q || r.textContent.toLowerCase().includes(q);
+      const okC = c === 'all' || r.cells[1].textContent.trim() === c;
+      const okS = st === 'all' || r.cells[4].textContent.trim() === st;
+      r.style.display = (okQ && okC && okS) ? '' : 'none';
+    });
+  }
+  fileSearch.addEventListener('input', filterFiles);
+  fileCat.addEventListener('change', filterFiles);
+  fileStat.addEventListener('change', filterFiles);
+
+  // Q&A Filter
+  const qaSearch = document.getElementById('qaSearch');
+  const qaItems = Array.from(document.querySelectorAll('#qaList details'));
+  qaSearch.addEventListener('input', () => {
+    const q = qaSearch.value.toLowerCase();
+    qaItems.forEach(d => { d.style.display = (!q || d.textContent.toLowerCase().includes(q)) ? '' : 'none'; });
+  });
+
+  // Guided Flow Stepper Data
+  const FLOWS = {
+    startup: [
+      { title: '1. Root Layout & Session', file: 'src/app/layout.tsx', detail: 'Wraps every route in NextAuth SessionProvider and sets SEO metadata + PWA manifest (/manifest.json).' },
+      { title: '2. Storefront Shell', file: 'src/app/(storefront)/layout.tsx', detail: 'Mounts CartProvider (localStorage), AnnouncementBar, Navbar, Footer, CartDrawer, FloatingWhatsApp, MobileBottomNav. Checks if user role === "admin" (currently redirects to broken /admin/dashboard).' },
+      { title: '3. Home SSR Settings Read', file: 'src/app/(storefront)/page.tsx', detail: 'Server component calls connectDB() and Settings.findById("global").lean() to load weeklyNoticeHeadline/subtitle, falling back to hardcoded strings if DB fails.' },
+      { title: '4. Client Sections Hydrate', file: 'MostLovedSection.tsx & TabbedProducts.tsx', detail: 'Client components fetch GET /api/products?mostLoved=true and GET /api/products?category=jaggery while showing ProductCardSkeleton placeholders.' }
+    ],
+    auth: [
+      { title: '1. User Opens /auth', file: 'src/app/(storefront)/auth/page.tsx', detail: 'Offers Customer (Sign In / Sign Up / Google OAuth) and Admin tabs. Phone OTP JSX is built in mode==="phone" but its button is commented out.' },
+      { title: '2. Registration & Turnstile', file: 'src/app/api/auth/register/route.ts', detail: 'Checks IP rate limit (5/hr), RegisterSchema (Zod), verifyTurnstile(), hashes password with bcrypt (12 rounds), and creates User with forced role: "customer".' },
+      { title: '3. NextAuth JWT & Session', file: 'src/lib/auth.ts', detail: 'Validates credentials or Google signIn; enriches JWT with id, role, authVersion, authTime. Session callback verifies dbUser.status==="active", matching authVersion, and 8h admin timeout.' },
+      { title: '4. Forgot & Reset Password', file: 'api/auth/forgot-password & reset-password', detail: 'Generates 32-byte token, stores SHA-256 hash (20m TTL), emails via Resend/console, then marks usedAt and increments User.authVersion to revoke old JWTs.' }
+    ],
+    browse: [
+      { title: '1. Category or Catalog Page', file: 'products/page.tsx & products/[category]/page.tsx', detail: 'CategoryPage verifies slug in MongoDB on SSR (notFound() if invalid); ProductsPage renders tabs, debounced search (400ms), and sort dropdown.' },
+      { title: '2. Public Products API', file: 'src/app/api/products/route.ts', detail: 'Sanitizes query params, escapes regex characters, enforces isDeleted:false & isVisible:true, populates category name/slug, and returns paginated JSON.' },
+      { title: '3. Product Detail & JSON-LD', file: 'products/item/[slug]/page.tsx & ProductDetailClient.tsx', detail: 'Fetches product + 4 related items on server, emits Schema.org Product JSON-LD, renders weight/piece stepper, accordions, and WhatsApp enquiry link.' }
+    ],
+    checkout: [
+      { title: '1. Add to Local Cart', file: 'src/context/CartContext.tsx', detail: 'Stores productId, unitType, unitSize, pricePerUnit, quantity in React state + localStorage ("talheri_cart").' },
+      { title: '2. Auth & Address Step', file: 'src/app/(storefront)/checkout/page.tsx', detail: 'Redirects unauthenticated users to /auth?next=/checkout. Loads /api/users/me/addresses or calls api.postalpincode.in on 6-digit pincode.' },
+      { title: '3. Review & Legal Consent', file: 'src/app/(storefront)/checkout/page.tsx', detail: 'Displays WhatsApp COD/UPI notice and requires checking the legal agreement checkbox before enabling Place Order.' },
+      { title: '4. Server-Verified Order API', file: 'src/app/api/orders/route.ts', detail: 'requireAuth() → CreateOrderSchema → re-fetches products from MongoDB → checks isInStock & minOrderQty → computes subtotals → checks 5 orders/hr limit → atomic Counter ID → Order.create() returns 201.' },
+      { title: '5. WhatsApp & Confirmation', file: 'checkout/page.tsx & order-confirmed/page.tsx', detail: 'Step 3 opens pre-filled wa.me link via buildWhatsAppMessage() (currently missing in utils.ts!), clears cart, and routes to /order-confirmed?id=ORD-...' }
+    ],
+    account: [
+      { title: '1. Account Overview', file: 'src/app/(storefront)/account/page.tsx', detail: 'Requires session; fetches GET /api/orders?limit=10 to show recent order cards.' },
+      { title: '2. Filterable Order History', file: 'src/app/(storefront)/account/orders/page.tsx', detail: 'Filters orders by status (all, placed, acknowledged, fulfilled, cancelled) and provides WhatsApp Resend button for placed orders.' },
+      { title: '3. Saved Addresses CRUD', file: 'account/addresses/page.tsx & api/users/me/addresses', detail: 'Supports GET/POST/PUT/DELETE on User.savedAddresses with India Post auto-fill and single default address enforcement.' }
+    ],
+    admin: [
+      { title: '1. Unprotected SSR Dashboard', file: 'src/app/admin/page.tsx', detail: 'Queries MongoDB directly without requireAdmin(). Aggregates Order revenue, monthly totals, and region stats (buggy: uses $shippingAddress.state instead of $address.state).' },
+      { title: '2. Orders, Customers, Reports, Sales', file: 'src/app/admin/**/page.tsx', detail: 'Server components pass formatted MongoDB metrics to Recharts client tables. Header links miss /admin prefix; profile/page.tsx is static Rexora mockup.' },
+      { title: '3. Unwired Admin APIs', file: 'api/admin/* & api/orders/[id]/status', detail: 'Backend routes properly check requireAdmin() and write AuditLog, but no admin UI pages currently call them. Meanwhile GET /api/admin/temp-seed has no auth check.' }
+    ],
+    missing: [
+      { title: '1. Booking / Slots', file: 'NOT FOUND in src/', detail: 'No appointment models, calendar slot generators, time-zone booking rules, or double-booking locks exist anywhere in the codebase.' },
+      { title: '2. Consultations', file: 'NOT FOUND in src/', detail: 'No video/audio/chat consultation rooms, WebRTC, or WebSockets exist. Communication is via static WhatsApp wa.me links.' },
+      { title: '3. Runtime AI / LLM', file: 'NOT FOUND in src/', detail: 'No AI providers, prompts, RAG, embeddings, or inference calls exist in src/. Python files in benchmarks/ and HTML in stitch_design_assets/ are unrelated artifacts.' }
+    ]
+  };
+
+  const flowSelect = document.getElementById('flowSelect');
+  const flowPills = document.getElementById('flowPills');
+  const flowDetail = document.getElementById('flowDetail');
+  const flowPrev = document.getElementById('flowPrev');
+  const flowNext = document.getElementById('flowNext');
+  const flowRestart = document.getElementById('flowRestart');
+  let curFlow = 'checkout';
+  let curStep = 0;
+  flowSelect.value = curFlow;
+
+  function renderFlow() {
+    const steps = FLOWS[curFlow];
+    if (curStep >= steps.length) curStep = steps.length - 1;
+    if (curStep < 0) curStep = 0;
+    flowPills.innerHTML = steps.map((s, idx) =>
+      '<button type="button" class="flow-pill' + (idx === curStep ? ' active' : '') + '" data-step-idx="' + idx + '">' + escapeHtml(s.title) + '</button>'
+    ).join('');
+    const s = steps[curStep];
+    flowDetail.innerHTML =
+      '<div style="font-size:12px;color:var(--accent-text);font-weight:700;margin-bottom:4px;">Step ' + (curStep + 1) + ' of ' + steps.length + ' · File: <code>' + escapeHtml(s.file) + '</code></div>' +
+      '<h4 style="margin:0 0 6px;font-size:16px;">' + escapeHtml(s.title) + '</h4>' +
+      '<p style="margin:0;">' + escapeHtml(s.detail) + '</p>';
+    flowPrev.disabled = curStep === 0;
+    flowNext.disabled = curStep === steps.length - 1;
+  }
+
+  flowSelect.addEventListener('change', () => { curFlow = flowSelect.value; curStep = 0; renderFlow(); });
+  flowPills.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-step-idx]');
+    if (btn) { curStep = Number(btn.getAttribute('data-step-idx')); renderFlow(); }
+  });
+  flowPrev.addEventListener('click', () => { curStep--; renderFlow(); });
+  flowNext.addEventListener('click', () => { curStep++; renderFlow(); });
+  flowRestart.addEventListener('click', () => { curStep = 0; renderFlow(); });
+  renderFlow();
+})();
+</script>
+</body>
+</html>

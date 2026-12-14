@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Talheri Kissan — Image Optimizer</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --primary-dark: #1b5e20;
+      --bg: #fdf6ed;
+      --card-bg: #ffffff;
+      --text: #1a1a1a;
+      --text-muted: #6b6b6b;
+      --border: #f0e9de;
+    }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 800px;
+      width: 100%;
+      background: var(--card-bg);
+      padding: 32px;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(11, 28, 70, 0.05);
+      border: 1px solid var(--border);
+    }
+    h1 {
+      color: var(--primary);
+      margin-top: 0;
+      font-size: 28px;
+      text-align: center;
+    }
+    p.subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+    .dropzone {
+      border: 2px dashed #006d32;
+      background: #f1f8e9;
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 24px;
+    }
+    .dropzone:hover {
+      background: #e8f5e9;
+      border-color: var(--primary-dark);
+    }
+    .dropzone p {
+      font-size: 16px;
+      font-weight: 500;
+      margin: 8px 0 0;
+      color: var(--primary);
+    }
+    input[type="file"] {
+      display: none;
+    }
+    .file-list {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #fdfdfd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .file-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .file-name {
+      font-weight: 700;
+    }
+    .file-sizes {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .file-savings {
+      color: #2e7d32;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .btn-download {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.2s;
+    }
+    .btn-download:hover {
+      background: var(--primary-dark);
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .control-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .control-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .control-group select, .control-group input {
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌾 Talheri Kissan Image Optimizer</h1>
+    <p class="subtitle">Compress your massive photos to improve web load speeds and deploy instantly</p>
+    
+    <div class="controls">
+      <div class="control-group">
+        <label for="max-width">Max Width / Height (px)</label>
+        <select id="max-width">
+          <option value="1200" selected>1200px (Recommended for Web)</option>
+          <option value="1600">1600px (Higher quality)</option>
+          <option value="800">800px (Highly compressed)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="quality">Compression Quality (%)</label>
+        <input type="range" id="quality" min="10" max="100" value="82">
+        <span id="quality-val" style="text-align: right; font-size: 11px; font-weight: 600; margin-top: -4px;">82%</span>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <div style="font-size: 40px;">📸</div>
+      <p>Click here or drag-and-drop image files to optimize</p>
+      <input type="file" id="file-input" multiple accept="image/*">
+    </div>
+
+    <div id="status-message" style="font-weight: 600; text-align: center; color: var(--primary); margin-bottom: 12px; display: none;"></div>
+
+    <div class="file-list" id="file-list"></div>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('file-input');
+    const fileList = document.getElementById('file-list');
+    const maxWidthSelect = document.getElementById('max-width');
+    const qualityInput = document.getElementById('quality');
+    const qualityVal = document.getElementById('quality-val');
+    const statusMsg = document.getElementById('status-message');
+
+    qualityInput.addEventListener('input', (e) => {
+      qualityVal.textContent = e.target.value + '%';
+    });
+
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = '#1b5e20';
+      dropzone.style.background = '#e8f5e9';
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.style.borderColor = '#006d32';
+      dropzone.style.background = '#f1f8e9';
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = '#006d32';
+      dropzone.style.background = '#f1f8e9';
+      handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+    });
+
+    async function handleFiles(files) {
+      if (files.length === 0) return;
+      statusMsg.style.display = 'block';
+      statusMsg.textContent = `Optimizing ${files.length} images...`;
+      
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (!file.type.startsWith('image/')) continue;
+        await compressImage(file);
+      }
+      
+      statusMsg.textContent = '✅ Optimization Complete! Files downloaded successfully.';
+    }
+
+    function formatBytes(bytes, decimals = 2) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const dm = decimals < 0 ? 0 : decimals;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = parseInt(maxWidthSelect.value);
+            let width = img.width;
+            let height = img.height;
+
+            // Maintain aspect ratio
+            if (width > height) {
+              if (width > maxDim) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              }
+            } else {
+              if (height > maxDim) {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const quality = parseFloat(qualityInput.value) / 100;
+            // Handle output format: use jpeg unless it's a png we want to keep transparent
+            const mimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            
+            canvas.toBlob((blob) => {
+              const originalSize = file.size;
+              const compressedSize = blob.size;
+              const savings = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
+
+              // Create file item UI
+              const item = document.createElement('div');
+              item.className = 'file-item';
+              item.innerHTML = `
+                <div class="file-info">
+                  <span class="file-name">${file.name}</span>
+                  <span class="file-sizes">Original: ${formatBytes(originalSize)} | Optimized: ${formatBytes(compressedSize)}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <span class="file-savings">Saved ${savings}%</span>
+                  <button class="btn-download" id="dl-${file.name.replace(/[^a-zA-Z0-9]/g, '')}">Download</button>
+                </div>
+              `;
+              fileList.prepend(item);
+
+              // Setup download function
+              const url = URL.createObjectURL(blob);
+              const triggerDownload = () => {
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = file.name;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+              };
+
+              // Auto-download optimized image
+              triggerDownload();
+
+              document.getElementById(`dl-${file.name.replace(/[^a-zA-Z0-9]/g, '')}`).addEventListener('click', triggerDownload);
+              resolve();
+            }, mimeType, quality);
+          };
+        };
+      });
+    }
+  </script>
+</body>
+</html>
